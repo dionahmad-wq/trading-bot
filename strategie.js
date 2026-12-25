@@ -46,10 +46,12 @@ function simuliere(kerzen, ab, startgeld, startKurs = null) {
   }
   const erster = startKurs ?? kerzen[ab].open, letzter = kerzen[kerzen.length - 1].close;
   const halteMenge = startgeld * (1 - gebuehr) / (erster * (1 + slippage));
+  const halteVerlauf = kerzen.slice(ab).map(k => halteMenge * k.close);
   return {
+    verlauf, halteVerlauf,
     ende: geld + menge * letzter, halten: halteMenge * letzter,
     drawdown: rueckgang(verlauf, startgeld),
-    drawdownHalten: rueckgang(kerzen.slice(ab).map(k => halteMenge * k.close), startgeld),
+    drawdownHalten: rueckgang(halteVerlauf, startgeld),
     trades, investiert: menge > 0, gesperrt, stopKurs: menge ? hoch * (1 - stop) : null,
   };
 }

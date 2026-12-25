@@ -10,61 +10,93 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<meta name="theme-color" content="#f7931a">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#566069,#a3adb5);
---panel:light-dark(#d5dbe0,#262b30);--line:light-dark(#b9c1c8,#3a4148);--rot:light-dark(#c91d10,#ff6a5c);--plus:light-dark(#0b6b3a,#5fd394)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f5f5f3);--mut:light-dark(#62625e,#a9a9a4);
+--karte:light-dark(#f3f3f0,#212120);--line:light-dark(#dededa,#373735);--plus:light-dark(#0a6b3b,#62d79a);--minus:light-dark(#c22014,#ff7d70);
+--f:#f7931a;--auf:#1f1000}
+[data-coin=ETHEUR]{--f:#4a56d2;--auf:#fff}[data-coin=SOLEUR]{--f:#23d6a4;--auf:#03231a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.band{padding:28px max(5vw,16px,env(safe-area-inset-right)) 28px max(5vw,16px,env(safe-area-inset-left))}
-.in{max-width:1100px;margin:auto}
-header{background:var(--panel);padding-top:calc(24px + env(safe-area-inset-top))!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.band{padding-left:max(5vw,18px,env(safe-area-inset-left));padding-right:max(5vw,18px,env(safe-area-inset-right))}
+.in{max-width:1080px;margin:auto}
+h1{font-size:19px;font-weight:700;margin:0}h2{font-size:28px;line-height:1.12;letter-spacing:-.02em;margin:0 0 18px}p{margin:0;max-width:62ch}
+button,input{font:inherit;font-weight:600;min-height:46px;border:0;border-radius:99px;padding:0 20px;cursor:pointer;color:inherit;background:var(--karte)}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+header{background:var(--f);color:var(--auf);padding-top:calc(20px + env(safe-area-inset-top));transition:background .35s}
 .kopf{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-h1{font-size:20px;margin:0}h2{font-size:26px;line-height:1.15;margin:0 0 14px}p{margin:0;max-width:65ch}
-.coins{display:flex;gap:6px}
-button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
-button{cursor:pointer}button[aria-pressed=true],.haupt{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
-.wert{font-size:clamp(48px,10vw,92px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:22px 0 6px}
-.zeilen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:22px}
-.zeilen b{display:block;font-size:21px}.zeilen span,.klein{color:var(--mut);font-size:15px}
-.start{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}.start label{display:grid;gap:4px;font-size:15px}
-.start input{width:130px;font-size:17px}
-svg{display:block;width:100%;height:300px}svg text{fill:var(--mut);font-size:13px}
-ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
-li b:nth-child(2){text-align:end}li span{color:var(--mut);font-size:15px}li span:last-child{text-align:end}
-.plus{color:var(--plus)}.minus{color:var(--rot)}
-.test{background:var(--panel)}.balken{display:grid;gap:14px;margin:18px 0}.balken div div{height:26px;background:var(--ink);margin-top:4px;min-width:2px}
-.balken div+div div{background:var(--mut)}
-#fehler{background:var(--rot);color:light-dark(#fff,#16191c);padding:12px 16px;border-radius:8px;margin-top:16px}
+.wahl{display:flex;gap:2px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--auf) 13%,transparent)}
+.wahl button{background:none;padding:0 17px;min-height:44px}.wahl button[aria-pressed=true]{background:var(--auf);color:var(--f)}
+[data-coin=ETHEUR] .wahl button[aria-pressed=true]{color:#3541b5}
+#titel{margin-top:34px;font-weight:600}
+.wert{font-size:clamp(50px,12vw,112px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:4px 0 14px}
+.lage{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-weight:500}
+.pille{background:var(--auf);color:var(--f);border-radius:99px;padding:5px 14px;font-weight:700;white-space:nowrap}
+[data-coin=ETHEUR] .pille{color:#3541b5}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px}.start label{display:grid;gap:5px;font-weight:600;font-size:15px}
+.start input{width:150px;font-size:18px;color:var(--auf);background:color-mix(in srgb,var(--auf) 13%,transparent);cursor:text}
+.start #los{background:var(--auf);color:var(--f);padding:0 28px}[data-coin=ETHEUR] .start #los{color:#3541b5}
+#fehler{background:var(--auf);color:var(--f);padding:12px 18px;border-radius:16px;margin-top:16px;font-weight:600}[data-coin=ETHEUR] #fehler{color:#3541b5}
+svg{display:block;width:100%}
+#chart{height:clamp(260px,36vh,400px);margin-top:18px;touch-action:pan-y;cursor:crosshair}
+#chart text{fill:var(--auf);font-size:14px;font-weight:600}
+.unter{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:8px}
+.zeit{background:var(--karte)}.zeit button{padding:0 15px}.zeit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+[data-coin=ETHEUR] .zeit button[aria-pressed=true]{color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:15px}.key i{display:inline-block;width:24px;border-top:3px solid;margin-right:7px;vertical-align:4px}
+section{padding-block:26px}
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.zahlen div{background:var(--karte);border-radius:22px;padding:18px 20px}.zahlen span{color:var(--mut);font-size:15px;display:block}.zahlen b{font-size:clamp(20px,2.7vw,25px);letter-spacing:-.02em}
+.plus{color:var(--plus)}.minus{color:var(--minus)}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:48px 1fr auto;gap:0 14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+li svg{width:48px;height:48px;grid-row:span 2}li span{color:var(--mut);font-size:15px}li .r{text-align:end}
+.leer{background:var(--karte);border-radius:22px;padding:22px;color:var(--mut)}
+.duell{display:flex;flex-wrap:wrap;gap:10px 40px}.duell b{display:block;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em}.duell span{color:var(--mut)}
+.duell i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--f)}.duell .h i{background:var(--mut)}
+#testchart{height:240px;margin:16px 0}
+.regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.regeln div{background:var(--f);color:var(--auf);border-radius:22px;padding:20px 22px}.regeln b{display:block;font-size:20px}
+footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
+@media(max-width:520px){.wahl{width:100%}.wahl button{flex:1;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="in">
-  <div class="kopf"><h1>Trading-Bot mit Spielgeld</h1><div class="coins" id="coins" role="group" aria-label="Coin"></div></div>
-  <div id="fehler" role="alert" hidden></div>
-  <div class="wert" id="wert">…</div>
-  <p id="lage">Kurse werden geladen …</p>
-  <div class="zeilen" id="zahlen"></div>
-  <div class="start" id="start" hidden>
-    <label for="betrag">Spielgeld in Euro<input id="betrag" inputmode="decimal" value="1000"></label>
-    <button class="haupt" id="los">Bot starten</button>
-  </div>
-</div></header>
-<section class="band"><div class="in">
-  <h2>Kurs der letzten 180 Tage</h2>
+<header>
+  <div class="band"><div class="in">
+    <div class="kopf"><h1>Trading-Bot</h1><div class="wahl" id="coins" role="group" aria-label="Coin"></div></div>
+    <div id="fehler" role="alert" hidden></div>
+    <div id="titel">Kurs</div>
+    <div class="wert" id="wert">…</div>
+    <div class="lage"><span class="pille" id="pille" hidden></span><p id="lage">Kurse werden geladen …</p></div>
+    <div class="start" id="start" hidden>
+      <label for="betrag">Spielgeld in Euro<input id="betrag" inputmode="decimal" value="1000"></label>
+      <button id="los">Bot starten</button>
+    </div>
+  </div></div>
   <svg id="chart" role="img" aria-label="Kursverlauf mit zwei Durchschnittslinien"></svg>
-  <p class="klein">Liegt die 20-Tage-Linie über der 50-Tage-Linie, kauft der Bot. Er verkauft, wenn sie darunter fällt oder der Kurs 15 % unter sein Hoch seit dem Kauf rutscht.</p>
-</div></section>
+</header>
+<div class="band"><div class="in unter">
+  <div class="wahl zeit" id="zeit" role="group" aria-label="Zeitraum"></div>
+  <div class="key"><span><i></i>20-Tage-Schnitt</span><span><i style="border-top-style:dotted"></i>50-Tage-Schnitt</span></div>
+</div></div>
+<section class="band" id="zahlteil" hidden><div class="in zahlen" id="zahlen"></div></section>
 <section class="band" id="tradeteil" hidden><div class="in">
   <h2>Was der Bot gemacht hat</h2><ul id="trades"></ul>
-  <div class="start"><button id="reset">Konto zurücksetzen</button><button id="reset2" hidden>Wirklich löschen</button></div>
+  <div class="start"><button id="reset">Konto zurücksetzen</button><button id="reset2" class="minus" hidden>Wirklich löschen</button></div>
 </div></section>
-<section class="band test"><div class="in">
-  <h2 id="testtitel">Test auf alten Kursen</h2><div class="balken" id="balken"></div><p id="testtext"></p>
+<section class="band"><div class="in">
+  <h2 id="testtitel">Test auf alten Kursen</h2>
+  <div class="duell" id="duell"></div>
+  <svg id="testchart" role="img" aria-label="Vergleich: Bot und einfach halten"></svg>
+  <p id="testtext"></p>
 </div></section>
-<footer class="band"><p class="in klein">Es wird kein echtes Geld bewegt. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
-<script src="strategie.js"></script>
+<section class="band"><div class="in">
+  <h2>So entscheidet der Bot</h2>
+  <div class="regeln"><div><b>Kaufen</b>Der 20-Tage-Schnitt liegt über dem 50-Tage-Schnitt.</div><div><b>Verkaufen</b>Der 20-Tage-Schnitt fällt wieder darunter.</div><div><b>Notverkauf</b>Der Kurs rutscht 15 % unter sein Hoch seit dem Kauf.</div></div>
+</div></section>
+<footer class="band"><p class="in">Nur Spielgeld, es wird nichts echt gekauft. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
+<script src="strategie.js?v=2"></script>
 <script>
 {
 const COINS = { BTCEUR: "Bitcoin", ETHEUR: "Ethereum", SOLEUR: "Solana" };
@@ -107,59 +139,98 @@ async function laden() {
   }
 }
 
-function kacheln(liste) { $("zahlen").innerHTML = liste.map(([t, w, c]) => `<div><span>${t}</span><b class="${c || ""}">${w}</b></div>`).join(""); }
+const FARBEN = { BTCEUR: "#f7931a", ETHEUR: "#4a56d2", SOLEUR: "#23d6a4" };
+const ZEITEN = { 30: "1 M", 180: "6 M", 365: "1 J", 9999: "5 J" };
+let zeitraum = lies("zeitraum"), bild = null;
+if (!Object.hasOwn(ZEITEN, zeitraum)) zeitraum = 180;
+const kurz = v => v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
+
+function pille(text) { $("pille").hidden = !text; $("pille").textContent = text || ""; }
 
 function zeige() {
-  const ks = daten[coin];
-  if (!ks) { $("wert").textContent = "…"; $("lage").textContent = "Kurse werden geladen …"; $("zahlen").innerHTML = $("balken").innerHTML = $("testtext").textContent = $("chart").innerHTML = ""; $("start").hidden = $("tradeteil").hidden = true; return; }
+  const ks = daten[coin], name = COINS[coin];
+  if (!ks) {
+    $("titel").textContent = name; $("wert").textContent = "…"; $("lage").textContent = "Kurse werden geladen …"; pille("");
+    $("chart").innerHTML = $("testchart").innerHTML = $("duell").innerHTML = $("testtext").textContent = ""; bild = null;
+    $("start").hidden = $("tradeteil").hidden = $("zahlteil").hidden = true; return;
+  }
   const kurs = ks.at(-1).close, konto = lies("konto_" + coin), trend = trendHoch(ks, ks.length - 1);
   const ab = konto ? ks.findIndex(k => k.zeit + TAG > konto.zeit) : -1;
-  $("start").hidden = ab >= 0; $("tradeteil").hidden = ab < 0;
+  $("start").hidden = ab >= 0; $("tradeteil").hidden = $("zahlteil").hidden = ab < 0;
   let trades = [];
   if (ab >= 0) {
-    const e = simuliere(ks, ab, konto.geld, konto.kurs);
+    const e = simuliere(ks, ab, konto.geld, konto.kurs), g = e.ende / konto.geld - 1, h = e.halten / konto.geld - 1;
     trades = e.trades;
+    $("titel").textContent = "Dein Spielgeld in " + name;
     $("wert").textContent = euro(e.ende);
-    $("lage").textContent = e.investiert ? `Der Bot hält gerade ${COINS[coin]}. Unter ${euro(e.stopKurs)} verkauft er.`
+    pille(proz(g));
+    $("lage").textContent = e.investiert ? `Der Bot ist investiert. Unter ${euro(e.stopKurs)} verkauft er.`
       : e.gesperrt ? "Nach einem Notverkauf wartet der Bot auf den nächsten neuen Aufwärtstrend."
       : "Der Bot wartet, weil gerade kein Aufwärtstrend da ist.";
-    const g = e.ende / konto.geld - 1, h = e.halten / konto.geld - 1;
-    kacheln([["Gewinn oder Verlust", proz(g), farbe(g)], ["Einfach halten", proz(h), farbe(h)], [COINS[coin] + "-Kurs", euro(kurs)], ["Läuft seit", datum(konto.zeit)]]);
-    $("trades").innerHTML = trades.length ? trades.slice().reverse().map(t => `<li><b>${{ kauf: "Gekauft", trend: "Verkauft, Trend vorbei", stop: "Notverkauf" }[t.art]}</b><b class="${t.art === "kauf" ? "" : farbe(t.gewinn)}">${t.art === "kauf" ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span>Kurs ${euro(t.kurs)}</span></li>`).join("")
-      : "<li><span>Noch nichts. Das kann Tage oder Wochen dauern.</span></li>";
+    $("zahlen").innerHTML = [["Ergebnis", (e.ende >= konto.geld ? "+" : "") + euro(e.ende - konto.geld), farbe(g)], ["Einfach halten", proz(h), farbe(h)], [name + "-Kurs", euro(kurs), ""], ["Läuft seit", new Date(konto.zeit).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }), ""]]
+      .map(([t, w, c]) => `<div><span>${t}</span><b class="${c}">${w}</b></div>`).join("");
+    $("trades").innerHTML = trades.slice().reverse().map(t => {
+      const kauf = t.art === "kauf", c = kauf ? "var(--ink)" : t.gewinn >= 0 ? "var(--plus)" : "var(--minus)";
+      return `<li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="var(--karte)"/><path d="${kauf ? "M24 14v19M16 25l8 8 8-8" : "M24 34V15M16 23l8-8 8 8"}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${{ kauf: "Gekauft", trend: "Verkauft, Trend vorbei", stop: "Notverkauf" }[t.art]}</b><b class="r ${kauf ? "" : farbe(t.gewinn)}">${kauf ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span class="r">Kurs ${euro(t.kurs)}</span></li>`;
+    }).join("") || `<li class="leer" style="display:block;border:0">Noch nichts. Bis zum ersten Kauf kann es Tage oder Wochen dauern.</li>`;
   } else {
+    $("titel").textContent = name + "-Kurs";
     $("wert").textContent = euro(kurs);
-    $("lage").textContent = `${COINS[coin]}-Kurs. ` + (trend ? "Aufwärtstrend: Der Bot würde beim Start sofort kaufen." : "Kein Aufwärtstrend: Der Bot würde nach dem Start erstmal warten.");
-    kacheln([]);
+    pille(trend ? "Aufwärtstrend" : "Kein Aufwärtstrend");
+    $("lage").textContent = trend ? "Der Bot würde beim Start sofort kaufen." : "Der Bot würde nach dem Start erstmal warten.";
   }
   zeichne(ks, trades);
-  const t = simuliere(ks, REGELN.langsam, 1000), max = Math.max(t.ende, t.halten);
-  $("testtitel").textContent = `${COINS[coin]}: aus 1.000 € seit ${datum(ks[REGELN.langsam].zeit)}`;
-  $("balken").innerHTML = [["Bot", t.ende], ["Einfach halten", t.halten]].map(([n, w]) => `<div>${n}: <b>${euro(w)}</b><div style="width:${w / max * 100}%"></div></div>`).join("");
-  const zu = t.trades.filter(x => x.art !== "kauf");
-  $("testtext").textContent = `Der Bot fiel zwischendurch um bis zu ${Math.round(t.drawdown * 100)} %, einfach halten um ${Math.round(t.drawdownHalten * 100)} %. Von ${zu.length} abgeschlossenen Trades brachten ${zu.filter(x => x.gewinn > 0).length} Gewinn. Gebühren sind eingerechnet.`;
+  test(ks);
 }
+
+const linie = (w, x, y) => "M" + w.map((v, i) => x(i).toFixed(1) + " " + y(v).toFixed(1)).join("L");
 
 function zeichne(ks, trades) {
-  const svg = $("chart"), B = svg.clientWidth, H = 300, n = Math.min(180, ks.length - REGELN.langsam), a = ks.length - n, rechts = 74;
+  const svg = $("chart"), B = svg.clientWidth, H = svg.clientHeight;
   if (!B) return;
-  const kurse = [], s20 = [], s50 = [];
-  for (let i = a; i < ks.length; i++) { kurse.push(ks[i].close); s20.push(schnitt(ks, i + 1, REGELN.schnell)); s50.push(schnitt(ks, i + 1, REGELN.langsam)); }
+  const n = Math.min(+zeitraum, ks.length - REGELN.langsam), a = ks.length - n, teil = ks.slice(a), rand = 24;
+  const kurse = teil.map(k => k.close), s20 = teil.map((_, i) => schnitt(ks, a + i + 1, REGELN.schnell)), s50 = teil.map((_, i) => schnitt(ks, a + i + 1, REGELN.langsam));
   const alle = [...kurse, ...s20, ...s50], lo = Math.min(...alle), hi = Math.max(...alle);
-  const x = i => i / (n - 1) * (B - rechts), y = v => 24 + (hi - v) / (hi - lo) * (H - 60);
-  const pfad = w => "M" + w.map((v, i) => x(i).toFixed(1) + " " + y(v).toFixed(1)).join("L");
-  const kurz = v => v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
-  // Beschriftungen rechts, mit Mindestabstand
-  const enden = [["Kurs", kurse], ["20 Tage", s20], ["50 Tage", s50]].map(([t, w]) => ({ t, y: y(w.at(-1)) + 4 })).sort((p, q) => p.y - q.y);
-  enden.forEach((e, i) => { if (i) e.y = Math.max(e.y, enden[i - 1].y + 16); });
-  const zuviel = Math.max(0, enden[2].y - (H - 30)); enden.forEach(e => e.y -= zuviel);
-  svg.innerHTML = `<path d="${pfad(kurse)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="${pfad(s20)}" fill="none" stroke="var(--rot)" stroke-width="2"/><path d="${pfad(s50)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4"/>`
-    + enden.map(e => `<text x="${B - rechts + 8}" y="${e.y}">${e.t}</text>`).join("")
-    + trades.map(t => { const i = ks.findIndex(k => k.zeit === t.zeit) - a; return i < 0 ? "" : `<circle cx="${x(i)}" cy="${y(Math.min(hi, Math.max(lo, t.kurs)))}" r="7" fill="${t.art === "kauf" ? "var(--plus)" : "var(--rot)"}" stroke="var(--bg)" stroke-width="2"/>`; }).join("")
-    + `<text x="0" y="14">Hoch ${kurz(Math.max(...kurse))}, Tief ${kurz(Math.min(...kurse))}</text><text x="0" y="${H - 6}">${datum(ks[a].zeit)}</text><text x="${B - rechts}" y="${H - 6}" text-anchor="end">heute</text>`;
+  const x = i => i / (n - 1) * (B - rand), y = v => 46 + (hi - v) / (hi - lo) * (H - 100), p = linie(kurse, x, y);
+  bild = { teil, x, y, B, H, n, rand };
+  svg.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--auf)" stop-opacity=".3"/><stop offset="1" stop-color="var(--auf)" stop-opacity=".04"/></linearGradient></defs>
+    <path d="${p}H${B}V${H}H0Z" fill="url(#g)"/>
+    <path d="${linie(s50, x, y)}" fill="none" stroke="var(--auf)" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>
+    <path d="${linie(s20, x, y)}" fill="none" stroke="var(--auf)" stroke-opacity=".6" stroke-width="2"/>
+    <path d="${p}" fill="none" stroke="var(--auf)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(n - 1)}" cy="${y(kurse.at(-1))}" r="7" fill="var(--auf)" stroke="var(--f)" stroke-width="3"/>`
+    + trades.map(t => { const i = teil.findIndex(k => k.zeit === t.zeit); return i < 0 ? "" : `<circle cx="${x(i)}" cy="${y(kurse[i])}" r="8" fill="${t.art === "kauf" ? "var(--f)" : "var(--auf)"}" stroke="${t.art === "kauf" ? "var(--auf)" : "var(--f)"}" stroke-width="3.5"/>`; }).join("")
+    + `<g id="info"><text x="18" y="22">Hoch ${kurz(Math.max(...kurse))}</text><text x="${B - 18}" y="22" text-anchor="end">Tief ${kurz(Math.min(...kurse))}</text></g><text x="18" y="${H - 14}">${datum(teil[0].zeit)}</text><text x="${B - 18}" y="${H - 14}" text-anchor="end">Heute</text><g id="zeiger"></g>`;
 }
 
-function coins() { $("coins").innerHTML = Object.entries(COINS).map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === coin}">${n}</button>`).join(""); }
+function test(ks) {
+  const t = simuliere(ks, REGELN.langsam, 1000), svg = $("testchart"), B = svg.clientWidth, H = 240, name = COINS[coin];
+  $("testtitel").textContent = `So wäre es mit 1.000 € seit ${datum(ks[REGELN.langsam].zeit)} gelaufen`;
+  $("duell").innerHTML = `<div><span><i></i>Bot mit ${name}</span><b>${euro(t.ende)}</b></div><div class="h"><span><i></i>Einfach halten</span><b>${euro(t.halten)}</b></div>`;
+  const zu = t.trades.filter(x => x.art !== "kauf");
+  $("testtext").textContent = `Der Bot fiel zwischendurch um bis zu ${Math.round(t.drawdown * 100)} %, einfach halten um ${Math.round(t.drawdownHalten * 100)} %. Von ${zu.length} abgeschlossenen Trades brachten ${zu.filter(x => x.gewinn > 0).length} Gewinn. Gebühren sind eingerechnet.`;
+  if (!B) return;
+  const alle = [...t.verlauf, ...t.halteVerlauf], lo = Math.min(...alle), hi = Math.max(...alle), n = t.verlauf.length;
+  const x = i => i / (n - 1) * B, y = v => 8 + (hi - v) / (hi - lo) * (H - 16);
+  svg.innerHTML = `<line x2="${B}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--line)" stroke-width="2"/><path d="${linie(t.halteVerlauf, x, y)}" fill="none" stroke="var(--mut)" stroke-width="2"/><path d="${linie(t.verlauf, x, y)}" fill="none" stroke="var(--f)" stroke-width="4" stroke-linejoin="round"/>`;
+}
+
+// Mit dem Finger über den Kurs fahren
+$("chart").onpointermove = $("chart").onpointerdown = e => {
+  if (!bild) return;
+  const { teil, x, y, B, H, n, rand } = bild, px = e.clientX - $("chart").getBoundingClientRect().left;
+  const i = Math.max(0, Math.min(n - 1, Math.round(px / (B - rand) * (n - 1)))), k = teil[i], tx = Math.max(100, Math.min(B - 100, x(i)));
+  $("info").setAttribute("visibility", "hidden");
+  $("zeiger").innerHTML = `<line x1="${x(i)}" x2="${x(i)}" y1="32" y2="${H - 34}" stroke="var(--auf)" stroke-width="2"/><circle cx="${x(i)}" cy="${y(k.close)}" r="7" fill="var(--f)" stroke="var(--auf)" stroke-width="3"/><text x="${tx}" y="22" text-anchor="middle">${datum(k.zeit)}: ${kurz(k.close)}</text>`;
+};
+const zeigerWeg = () => { if (bild) { $("zeiger").innerHTML = ""; $("info").removeAttribute("visibility"); } };
+$("chart").onpointerleave = $("chart").onpointercancel = zeigerWeg;
+$("chart").onpointerup = e => { if (e.pointerType !== "mouse") zeigerWeg(); };
+
+function zeiten() { $("zeit").innerHTML = Object.entries(ZEITEN).map(([k, n]) => `<button data-z="${k}" aria-pressed="${k === String(zeitraum)}">${n}</button>`).join(""); }
+$("zeit").onclick = e => { const z = e.target.dataset.z; if (!z) return; zeitraum = z; schreib("zeitraum", z); zeiten(); zeige(); };
+
+function coins() { document.body.dataset.coin = coin; document.querySelector("meta[name=theme-color]").content = FARBEN[coin]; $("coins").innerHTML = Object.entries(COINS).map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === coin}">${n}</button>`).join(""); }
 $("coins").onclick = e => { const c = e.target.dataset.c; if (!c) return; coin = c; schreib("coin", c); $("reset2").hidden = true; meldung(""); coins(); zeige(); laden(); };
 $("los").onclick = async () => {
   const text = $("betrag").value.trim(), geld = Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) ? text.replace(/\./g, "").replace(",", ".") : text.replace(",", "."));
@@ -175,7 +246,7 @@ $("reset2").onclick = () => { schreib("konto_" + coin, null); $("reset2").hidden
 const ro = new ResizeObserver(() => daten[coin] && zeige()); ro.observe($("chart"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) laden(); });
 setInterval(() => { if (!document.hidden) laden(); }, 30000);
-coins(); laden();
+coins(); zeiten(); laden();
 }
 </script>
 </body>
