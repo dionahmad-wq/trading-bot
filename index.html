@@ -81,7 +81,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 <body>
 <header>
   <div class="band"><div class="in">
-    <div class="kopf"><h1>Trading-Bot</h1><div class="knoepfe"><button class="lupe hell" id="sparen">ETF-Sparplan</button><button class="lupe" id="suche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Suchen</button></div></div>
+    <div class="kopf"><h1>Trading-Bot</h1><div class="knoepfe"><button class="lupe hell" id="sparen">Autopilot</button><button class="lupe" id="suche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Suchen</button></div></div>
     <div class="wahl schnell" id="coins" role="group" aria-label="Zuletzt gewählt"></div>
     <div id="fehler" role="alert" hidden></div>
     <div class="titelzeile"><span id="titel">Kurs</span><span id="live"></span></div>
@@ -119,17 +119,18 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
   <div class="wahl" id="reiter" role="group" aria-label="Auswahl"></div></div>
   <div id="liste"></div>
 </dialog>
-<dialog id="plan" aria-label="ETF-Sparplan mit Spielgeld"><div class="rolle">
-  <div class="oben"><div class="kopf"><h1>ETF-Sparplan mit Spielgeld</h1><button class="lupe" id="planzu">Fertig</button></div>
+<dialog id="plan" aria-label="Autopilot mit Spielgeld"><div class="rolle">
+  <div class="oben"><div class="kopf"><h1>Autopilot mit Spielgeld</h1><button class="lupe" id="planzu">Fertig</button></div>
     <div class="wert" id="pwert">0,00 €</div><div class="lage"><span class="pille" id="ppille" hidden></span><p id="plage"></p></div></div>
   <div class="rest">
-    <div><h2 id="ptitel">Spielgeld einzahlen</h2>
-      <div class="start"><label for="peinmal">Betrag in Euro<input id="peinmal" inputmode="decimal" value="100"></label><button id="pein">Einzahlen</button></div></div>
+    <div><h2 id="ptitel">Betrag eingeben, Bot investiert</h2>
+      <div class="start"><label for="peinmal">Betrag in Euro<input id="peinmal" inputmode="decimal" value="100"></label><button id="pein">Investieren</button></div></div>
     <div><h2>Jeden Monat automatisch</h2>
       <div class="start"><label for="pmonat">Euro im Monat<input id="pmonat" inputmode="decimal" value="25"></label><button id="pspeichern">Speichern</button></div><p class="leise" id="pnaechste"></p></div>
-    <div><h2>Wohin das Geld geht</h2><div class="mix" id="pmix" role="group" aria-label="Mischung"></div></div>
-    <div id="pbesitz" hidden><h2>Das gehört dir</h2><div class="teile" id="pteile"></div></div>
-    <div id="pverlauf" hidden><h2>Einzahlungen</h2><ul id="pliste"></ul><div class="start" style="margin-top:16px"><button id="preset" style="background:var(--karte);color:var(--ink)">Sparplan löschen</button><button id="preset2" style="background:var(--karte)" class="minus" hidden>Wirklich löschen</button></div></div>
+    <div><h2>So wird investiert</h2><div class="mix" id="pmix" role="group" aria-label="Mischung"></div></div>
+    <div id="pbesitz" hidden><h2>Darin steckt dein Spielgeld</h2><div class="teile" id="pteile"></div></div>
+    <div id="phandel" hidden><h2>Was der Bot gemacht hat</h2><ul id="ptrades"></ul></div>
+    <div id="pverlauf" hidden><h2>Einzahlungen</h2><ul id="pliste"></ul><div class="start" style="margin-top:16px"><button id="preset" style="background:var(--karte);color:var(--ink)">Alles löschen</button><button id="preset2" style="background:var(--karte)" class="minus" hidden>Wirklich löschen</button></div></div>
     <div class="echt"><h2>Mit echtem Geld</h2><p>Hier kannst du kein echtes Geld einzahlen. Dafür brauchst du einen ETF-Sparplan bei einer Bank oder einem Broker. Der kauft jeden Monat automatisch für dich, ganz ohne Bot. ETFs können auch fallen, also nimm nur Geld, das du lange nicht brauchst.</p></div>
   </div></div>
 </dialog>
@@ -414,14 +415,17 @@ $("los").onclick = async () => {
 $("reset").onclick = () => { $("reset2").hidden = !$("reset2").hidden; };
 $("reset2").onclick = () => { schreib("konto_" + coin, null); $("reset2").hidden = true; zeige(); };
 const ro = new ResizeObserver(() => daten[coin] && zeige()); ro.observe($("chart"));
-// ETF-Sparplan mit Spielgeld
+// Autopilot: Betrag rein, der Rest läuft allein (nur Spielgeld)
+const etf = k => KATALOG.find(w => w[1] === k && w[3] === "a")?.[0];
+const AUTO = ["VOO", "QQQ", "VXUS", "IEMG", "GLD"].map(etf).filter(Boolean);
 const MIXE = {
-  welt: ["Ganze Welt", "Tausende Firmen aus vielen Ländern", { VTxUSD: 1 }],
-  gold: ["Welt und Gold", "80 % Aktien weltweit, 20 % Gold", { VTxUSD: .8, GLDxUSD: .2 }],
-  ruhig: ["Ruhiger", "60 % Aktien weltweit, 40 % kurze US-Staatsanleihen", { VTxUSD: .6, SGOVxUSD: .4 }],
+  auto: ["Bot entscheidet", "Verteilt auf fünf ETFs: S&P 500, Nasdaq 100, Welt ohne USA, Schwellenländer und Gold. Er kauft nur im Aufwärtstrend und verkauft selbst wieder.", Object.fromEntries(AUTO.map(id => [id, 1 / AUTO.length]))],
+  welt: ["Nur halten: ganze Welt", "Tausende Firmen aus vielen Ländern, ohne Verkaufen", { VTxUSD: 1 }],
+  gold: ["Nur halten: Welt und Gold", "80 % Aktien weltweit, 20 % Gold, ohne Verkaufen", { VTxUSD: .8, GLDxUSD: .2 }],
+  ruhig: ["Nur halten: ruhigere Mischung", "60 % Aktien weltweit, 40 % kurze US-Staatsanleihen, ohne Verkaufen", { VTxUSD: .6, SGOVxUSD: .4 }],
 };
 let plan = lies("sparplan"), planFehler = "";
-if (!plan || !Array.isArray(plan.kaeufe) || !MIXE[plan.mix]) plan = { mix: "welt", monat: 0, takt: 0, raten: 0, kaeufe: [] };
+if (!plan || !Array.isArray(plan.kaeufe) || !MIXE[plan.mix]) plan = { mix: "auto", monat: 0, takt: 0, raten: 0, kaeufe: [] };
 const planIds = () => [...new Set([...Object.keys(MIXE[plan.mix][2]), ...plan.kaeufe.flatMap(k => Object.keys(k.teile))])];
 const planDa = () => planIds().every(id => daten[id]);
 const sichern = () => { if (schreib("sparplan", plan)) return true; planFehler = "Speichern geht hier nicht. Schalte den privaten Modus aus."; return false; };
@@ -432,6 +436,7 @@ function kaufPlan(geld, zeit, art) {
   for (const [id, anteil] of Object.entries(MIXE[plan.mix][2])) {
     const ks = daten[id], k = zeit ? ks.findLast(x => x.zeit <= zeit) || ks[0] : ks.at(-1);
     const kurs = (zeit ? k.open : k.close) / (k.f || 1);
+    if (plan.mix === "auto") { teile[id] = { geld: geld * anteil, kurs, zeit: k.zeit }; continue; }
     teile[id] = { menge: geld * anteil * (1 - REGELN.gebuehr) / (kurs * (1 + REGELN.slippage)), zeit: k.zeit };
   }
   plan.kaeufe.push({ zeit: zeit || Date.now(), geld, art, teile });
@@ -443,27 +448,38 @@ function faelligeRaten() {
   }
   if (neu) sichern();
 }
+// Autopilot-Teile laufen durch dieselbe Handelslogik wie der einzelne Bot
 function bestand() {
-  const b = {};
+  const b = {}, trades = [];
+  let bar = 0;
   for (const k of plan.kaeufe) for (const [id, t] of Object.entries(k.teile)) {
-    const damals = daten[id].find(x => x.zeit === t.zeit);
+    const i = daten[id].findIndex(x => x.zeit === t.zeit), damals = daten[id][i];
+    if (t.geld) {
+      if (i < 0) { bar += t.geld; continue; }
+      const e = simuliere(daten[id], i, t.geld, t.kurs * (damals.f || 1));
+      if (e.investiert) b[id] = (b[id] || 0) + e.ende; else bar += e.ende;
+      trades.push(...e.trades.map(x => ({ ...x, id })));
+      continue;
+    }
     b[id] = (b[id] || 0) + t.menge / (damals?.f || 1) * daten[id].at(-1).close;   // Split ändert die Stückzahl
   }
-  return b;
+  return { b, bar, trades };
 }
 function zeigePlan() {
   const da = planDa(), ein = plan.kaeufe.reduce((s, k) => s + k.geld, 0), leer = !plan.kaeufe.length;
   $("pmix").innerHTML = Object.entries(MIXE).map(([k, [n, t]]) => `<button data-m="${k}" aria-pressed="${k === plan.mix}"><b>${n}</b>${t}</button>`).join("");
-  $("pbesitz").hidden = $("pverlauf").hidden = leer || !da;
+  $("phandel").hidden = $("pbesitz").hidden = $("pverlauf").hidden = leer || !da;
   $("ppille").hidden = leer || !da;
   $("pnaechste").textContent = plan.monat > 0 ? `${euro(plan.monat)} im Monat. Nächster Kauf am ${new Date(ratenZeit(plan.takt, plan.raten + 1)).toLocaleDateString("de-DE")}. Zum Ausschalten 0 eintragen.` : "Noch aus. Verpasste Monate rechnet die App beim Öffnen nach.";
   if (!da) { $("pwert").textContent = "…"; $("plage").textContent = planFehler || "Kurse werden geladen …"; return; }
-  const b = bestand(), wert = Object.values(b).reduce((s, v) => s + v, 0);
+  const { b, bar, trades } = bestand(), wert = Object.values(b).reduce((s, v) => s + v, bar);
   $("pwert").textContent = euro(wert);
-  $("plage").textContent = planFehler || (leer ? "Zahl Spielgeld ein, der Rest läuft automatisch." : `${euro(ein)} eingezahlt, ${euro(Math.abs(wert - ein))} ${wert >= ein ? "Gewinn" : "Verlust"}.`);
+  $("plage").textContent = planFehler || (leer ? "Gib unten einen Betrag ein, den Rest macht der Bot." : `${euro(ein)} eingezahlt, ${euro(Math.abs(wert - ein))} ${wert >= ein ? "Gewinn" : "Verlust"}.`);
   if (leer) return;
   $("ppille").textContent = proz(wert / ein - 1);
-  $("pteile").innerHTML = Object.entries(b).sort((x, y) => y[1] - x[1]).map(([id, v]) => `<div><span class="z"><b>${html(WERTE.get(id).name)}</b><b>${euro(v)}</b></span><div style="width:${v / wert * 100}%"></div></div>`).join("");
+  $("pteile").innerHTML = [...Object.entries(b).sort((x, y) => y[1] - x[1]).map(([id, v]) => [WERTE.get(id).name, v]), ...(bar > .005 ? [["Wartet auf einen Aufwärtstrend", bar]] : [])].map(([n, v]) => `<div><span class="z"><b>${html(n)}</b><b>${euro(v)}</b></span><div style="width:${v / wert * 100}%"></div></div>`).join("");
+  $("phandel").hidden = !plan.kaeufe.some(k => Object.values(k.teile).some(t => t.geld));
+  $("ptrades").innerHTML = trades.sort((x, y) => y.zeit - x.zeit).slice(0, 30).map(t => { const kauf = t.art === "kauf"; return `<li><b>${html(WERTE.get(t.id).name)} ${{ kauf: "gekauft", trend: "verkauft", stop: "notverkauft" }[t.art]}</b><b class="r ${kauf ? "" : farbe(t.gewinn)}">${kauf ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span class="r">Kurs ${preis(t.kurs)}</span></li>`; }).join("") || `<li class="leer" style="display:block;border:0">Noch nichts gekauft. Der Bot wartet auf einen Aufwärtstrend.</li>`;
   $("pliste").innerHTML = plan.kaeufe.slice(-24).reverse().map(k => `<li><b>${k.art === "rate" ? "Monatsrate" : "Einzahlung"}</b><b class="r">${euro(k.geld)}</b><span>${new Date(k.zeit).toLocaleDateString("de-DE")}</span><span></span></li>`).join("");
 }
 let planLaeuft = null;
@@ -497,8 +513,8 @@ $("pspeichern").onclick = () => {
 };
 $("pmix").onclick = e => { const m = e.target.closest("button")?.dataset.m; if (!m || (plan.monat && !planDa())) return; faelligeRaten(); plan.mix = m; planFehler = ""; sichern(); zeigePlan(); ladePlan(); };
 $("preset").onclick = () => { $("preset2").hidden = !$("preset2").hidden; };
-$("preset2").onclick = () => { schreib("sparplan", null); plan = { mix: "welt", monat: 0, takt: 0, raten: 0, kaeufe: [] }; $("preset2").hidden = true; $("pmonat").value = 25; zeigePlan(); };
-setInterval(() => { if (!document.hidden && $("plan").open) ladePlan(); }, 6000);
+$("preset2").onclick = () => { schreib("sparplan", null); plan = { mix: "auto", monat: 0, takt: 0, raten: 0, kaeufe: [] }; $("preset2").hidden = true; $("pmonat").value = 25; zeigePlan(); };
+setInterval(() => { if (!document.hidden && $("plan").open) ladePlan(); }, 10000);
 
 document.addEventListener("visibilitychange", () => { if (!document.hidden) laden(); });
 setInterval(() => { if (!document.hidden && !$("plan").open) laden(); }, 2000);
