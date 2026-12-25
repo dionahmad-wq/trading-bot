@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trading-Bot</title>
+<meta name="apple-mobile-web-app-title" content="Trading-Bot">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#566069,#a3adb5);
+--panel:light-dark(#d5dbe0,#262b30);--line:light-dark(#b9c1c8,#3a4148);--rot:light-dark(#c91d10,#ff6a5c);--plus:light-dark(#0b6b3a,#5fd394)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:28px max(5vw,16px,env(safe-area-inset-right)) 28px max(5vw,16px,env(safe-area-inset-left))}
+.in{max-width:1100px;margin:auto}
+header{background:var(--panel);padding-top:calc(24px + env(safe-area-inset-top))!important}
+.kopf{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}h2{font-size:26px;line-height:1.15;margin:0 0 14px}p{margin:0;max-width:65ch}
+.coins{display:flex;gap:6px}
+button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+button{cursor:pointer}button[aria-pressed=true],.haupt{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+.wert{font-size:clamp(48px,10vw,92px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:22px 0 6px}
+.zeilen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:22px}
+.zeilen b{display:block;font-size:21px}.zeilen span,.klein{color:var(--mut);font-size:15px}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}.start label{display:grid;gap:4px;font-size:15px}
+.start input{width:130px;font-size:17px}
+svg{display:block;width:100%;height:300px}svg text{fill:var(--mut);font-size:13px}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
+li b:nth-child(2){text-align:end}li span{color:var(--mut);font-size:15px}li span:last-child{text-align:end}
+.plus{color:var(--plus)}.minus{color:var(--rot)}
+.test{background:var(--panel)}.balken{display:grid;gap:14px;margin:18px 0}.balken div div{height:26px;background:var(--ink);margin-top:4px;min-width:2px}
+.balken div+div div{background:var(--mut)}
+#fehler{background:var(--rot);color:light-dark(#fff,#16191c);padding:12px 16px;border-radius:8px;margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <div class="kopf"><h1>Trading-Bot mit Spielgeld</h1><div class="coins" id="coins" role="group" aria-label="Coin"></div></div>
+  <div id="fehler" role="alert" hidden></div>
+  <div class="wert" id="wert">…</div>
+  <p id="lage">Kurse werden geladen …</p>
+  <div class="zeilen" id="zahlen"></div>
+  <div class="start" id="start" hidden>
+    <label for="betrag">Spielgeld in Euro<input id="betrag" inputmode="decimal" value="1000"></label>
+    <button class="haupt" id="los">Bot starten</button>
+  </div>
+</div></header>
+<section class="band"><div class="in">
+  <h2>Kurs der letzten 180 Tage</h2>
+  <svg id="chart" role="img" aria-label="Kursverlauf mit zwei Durchschnittslinien"></svg>
+  <p class="klein">Liegt die 20-Tage-Linie über der 50-Tage-Linie, kauft der Bot. Er verkauft, wenn sie darunter fällt oder der Kurs 15 % unter sein Hoch seit dem Kauf rutscht.</p>
+</div></section>
+<section class="band" id="tradeteil" hidden><div class="in">
+  <h2>Was der Bot gemacht hat</h2><ul id="trades"></ul>
+  <div class="start"><button id="reset">Konto zurücksetzen</button><button id="reset2" hidden>Wirklich löschen</button></div>
+</div></section>
+<section class="band test"><div class="in">
+  <h2 id="testtitel">Test auf alten Kursen</h2><div class="balken" id="balken"></div><p id="testtext"></p>
+</div></section>
+<footer class="band"><p class="in klein">Es wird kein echtes Geld bewegt. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
+<script src="strategie.js"></script>
+<script>
+{
+const COINS = { BTCEUR: "Bitcoin", ETHEUR: "Ethereum", SOLEUR: "Solana" };
+const API = "https://data-api.binance.vision/api/v3/klines", TAG = 864e5;
+const $ = id => document.getElementById(id);
+const euro = n => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+const proz = n => (n >= 0 ? "+" : "−") + Math.abs(n * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
+const farbe = n => n >= 0 ? "plus" : "minus";
+const datum = ms => new Date(ms).toLocaleDateString("de-DE", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+const lies = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const schreib = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const daten = {};
+let coin = lies("coin");
+if (!Object.hasOwn(COINS, coin)) coin = "BTCEUR";
+
+async function hole(symbol, seit) {
+  const alle = [];
+  for (;;) {
+    const r = await fetch(`${API}?symbol=${symbol}&interval=1d&limit=1000&startTime=${seit}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const teil = await r.json();
+    alle.push(...teil.map(k => ({ zeit: k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4] })));
+    if (teil.length < 1000) return alle;
+    seit = teil.at(-1)[0] + 1;
+  }
+}
+
+function meldung(text) { $("fehler").hidden = !text; $("fehler").textContent = text || ""; }
+
+async function laden() {
+  const s = coin;
+  try {
+    const alt = daten[s], neu = await hole(s, alt ? alt.at(-1).zeit : Date.now() - 5 * 365.25 * TAG);
+    const basis = daten[s] || [];
+    daten[s] = basis.filter(k => k.zeit < neu[0]?.zeit).concat(neu);
+    if (!neu.length) daten[s] = basis;
+    if (s === coin) { meldung(""); zeige(); }
+  } catch {
+    if (s === coin) meldung(daten[s] ? "Gerade keine neuen Kurse. Du siehst den letzten Stand." : "Keine Kurse erreichbar. Prüf dein Internet, die App versucht es gleich nochmal.");
+  }
+}
+
+function kacheln(liste) { $("zahlen").innerHTML = liste.map(([t, w, c]) => `<div><span>${t}</span><b class="${c || ""}">${w}</b></div>`).join(""); }
+
+function zeige() {
+  const ks = daten[coin];
+  if (!ks) { $("wert").textContent = "…"; $("lage").textContent = "Kurse werden geladen …"; $("zahlen").innerHTML = $("balken").innerHTML = $("testtext").textContent = $("chart").innerHTML = ""; $("start").hidden = $("tradeteil").hidden = true; return; }
+  const kurs = ks.at(-1).close, konto = lies("konto_" + coin), trend = trendHoch(ks, ks.length - 1);
+  const ab = konto ? ks.findIndex(k => k.zeit + TAG > konto.zeit) : -1;
+  $("start").hidden = ab >= 0; $("tradeteil").hidden = ab < 0;
+  let trades = [];
+  if (ab >= 0) {
+    const e = simuliere(ks, ab, konto.geld, konto.kurs);
+    trades = e.trades;
+    $("wert").textContent = euro(e.ende);
+    $("lage").textContent = e.investiert ? `Der Bot hält gerade ${COINS[coin]}. Unter ${euro(e.stopKurs)} verkauft er.`
+      : e.gesperrt ? "Nach einem Notverkauf wartet der Bot auf den nächsten neuen Aufwärtstrend."
+      : "Der Bot wartet, weil gerade kein Aufwärtstrend da ist.";
+    const g = e.ende / konto.geld - 1, h = e.halten / konto.geld - 1;
+    kacheln([["Gewinn oder Verlust", proz(g), farbe(g)], ["Einfach halten", proz(h), farbe(h)], [COINS[coin] + "-Kurs", euro(kurs)], ["Läuft seit", datum(konto.zeit)]]);
+    $("trades").innerHTML = trades.length ? trades.slice().reverse().map(t => `<li><b>${{ kauf: "Gekauft", trend: "Verkauft, Trend vorbei", stop: "Notverkauf" }[t.art]}</b><b class="${t.art === "kauf" ? "" : farbe(t.gewinn)}">${t.art === "kauf" ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span>Kurs ${euro(t.kurs)}</span></li>`).join("")
+      : "<li><span>Noch nichts. Das kann Tage oder Wochen dauern.</span></li>";
+  } else {
+    $("wert").textContent = euro(kurs);
+    $("lage").textContent = `${COINS[coin]}-Kurs. ` + (trend ? "Aufwärtstrend: Der Bot würde beim Start sofort kaufen." : "Kein Aufwärtstrend: Der Bot würde nach dem Start erstmal warten.");
+    kacheln([]);
+  }
+  zeichne(ks, trades);
+  const t = simuliere(ks, REGELN.langsam, 1000), max = Math.max(t.ende, t.halten);
+  $("testtitel").textContent = `${COINS[coin]}: aus 1.000 € seit ${datum(ks[REGELN.langsam].zeit)}`;
+  $("balken").innerHTML = [["Bot", t.ende], ["Einfach halten", t.halten]].map(([n, w]) => `<div>${n}: <b>${euro(w)}</b><div style="width:${w / max * 100}%"></div></div>`).join("");
+  const zu = t.trades.filter(x => x.art !== "kauf");
+  $("testtext").textContent = `Der Bot fiel zwischendurch um bis zu ${Math.round(t.drawdown * 100)} %, einfach halten um ${Math.round(t.drawdownHalten * 100)} %. Von ${zu.length} abgeschlossenen Trades brachten ${zu.filter(x => x.gewinn > 0).length} Gewinn. Gebühren sind eingerechnet.`;
+}
+
+function zeichne(ks, trades) {
+  const svg = $("chart"), B = svg.clientWidth, H = 300, n = Math.min(180, ks.length - REGELN.langsam), a = ks.length - n, rechts = 74;
+  if (!B) return;
+  const kurse = [], s20 = [], s50 = [];
+  for (let i = a; i < ks.length; i++) { kurse.push(ks[i].close); s20.push(schnitt(ks, i + 1, REGELN.schnell)); s50.push(schnitt(ks, i + 1, REGELN.langsam)); }
+  const alle = [...kurse, ...s20, ...s50], lo = Math.min(...alle), hi = Math.max(...alle);
+  const x = i => i / (n - 1) * (B - rechts), y = v => 24 + (hi - v) / (hi - lo) * (H - 60);
+  const pfad = w => "M" + w.map((v, i) => x(i).toFixed(1) + " " + y(v).toFixed(1)).join("L");
+  const kurz = v => v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
+  // Beschriftungen rechts, mit Mindestabstand
+  const enden = [["Kurs", kurse], ["20 Tage", s20], ["50 Tage", s50]].map(([t, w]) => ({ t, y: y(w.at(-1)) + 4 })).sort((p, q) => p.y - q.y);
+  enden.forEach((e, i) => { if (i) e.y = Math.max(e.y, enden[i - 1].y + 16); });
+  const zuviel = Math.max(0, enden[2].y - (H - 30)); enden.forEach(e => e.y -= zuviel);
+  svg.innerHTML = `<path d="${pfad(kurse)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="${pfad(s20)}" fill="none" stroke="var(--rot)" stroke-width="2"/><path d="${pfad(s50)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4"/>`
+    + enden.map(e => `<text x="${B - rechts + 8}" y="${e.y}">${e.t}</text>`).join("")
+    + trades.map(t => { const i = ks.findIndex(k => k.zeit === t.zeit) - a; return i < 0 ? "" : `<circle cx="${x(i)}" cy="${y(Math.min(hi, Math.max(lo, t.kurs)))}" r="7" fill="${t.art === "kauf" ? "var(--plus)" : "var(--rot)"}" stroke="var(--bg)" stroke-width="2"/>`; }).join("")
+    + `<text x="0" y="14">Hoch ${kurz(Math.max(...kurse))}, Tief ${kurz(Math.min(...kurse))}</text><text x="0" y="${H - 6}">${datum(ks[a].zeit)}</text><text x="${B - rechts}" y="${H - 6}" text-anchor="end">heute</text>`;
+}
+
+function coins() { $("coins").innerHTML = Object.entries(COINS).map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === coin}">${n}</button>`).join(""); }
+$("coins").onclick = e => { const c = e.target.dataset.c; if (!c) return; coin = c; schreib("coin", c); $("reset2").hidden = true; meldung(""); coins(); zeige(); laden(); };
+$("los").onclick = async () => {
+  const text = $("betrag").value.trim(), geld = Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) ? text.replace(/\./g, "").replace(",", ".") : text.replace(",", "."));
+  if (!(geld >= 1 && geld <= 1e9)) return meldung("Bitte gib einen Betrag ab 1 Euro ein.");
+  const s = coin, vorher = daten[s];
+  await laden();
+  if (!$("fehler").hidden || s !== coin || !vorher) return;
+  if (!schreib("konto_" + s, { geld, zeit: Date.now(), kurs: daten[s].at(-1).close })) return meldung("Speichern geht hier nicht. Schalte den privaten Modus aus.");
+  zeige();
+};
+$("reset").onclick = () => { $("reset2").hidden = !$("reset2").hidden; };
+$("reset2").onclick = () => { schreib("konto_" + coin, null); $("reset2").hidden = true; zeige(); };
+const ro = new ResizeObserver(() => daten[coin] && zeige()); ro.observe($("chart"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) laden(); });
+setInterval(() => { if (!document.hidden) laden(); }, 30000);
+coins(); laden();
+}
+</script>
+</body>
+</html>
