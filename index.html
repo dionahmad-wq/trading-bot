@@ -28,7 +28,8 @@ header{background:var(--f);color:var(--auf);padding-top:calc(20px + env(safe-are
 .wahl{display:flex;gap:2px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--auf) 13%,transparent)}
 .wahl button{background:none;padding:0 17px;min-height:44px}.wahl button[aria-pressed=true]{background:var(--auf);color:var(--f)}
 [data-coin=ETHEUR] .wahl button[aria-pressed=true]{color:#3541b5}
-#titel{margin-top:34px;font-weight:600}
+.titelzeile{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:space-between;margin-top:34px;font-weight:600}
+#live.an::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px;animation:puls 2s infinite}@keyframes puls{50%{opacity:.25}}
 .wert{font-size:clamp(50px,12vw,112px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:4px 0 14px}
 .lage{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-weight:500}
 .pille{background:var(--auf);color:var(--f);border-radius:99px;padding:5px 14px;font-weight:700;white-space:nowrap}
@@ -58,7 +59,7 @@ li svg{width:48px;height:48px;grid-row:span 2}li span{color:var(--mut);font-size
 footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media(max-width:520px){.wahl{width:100%}.wahl button{flex:1;padding:0 6px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -66,7 +67,7 @@ footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-a
   <div class="band"><div class="in">
     <div class="kopf"><h1>Trading-Bot</h1><div class="wahl" id="coins" role="group" aria-label="Coin"></div></div>
     <div id="fehler" role="alert" hidden></div>
-    <div id="titel">Kurs</div>
+    <div class="titelzeile"><span id="titel">Kurs</span><span id="live"></span></div>
     <div class="wert" id="wert">…</div>
     <div class="lage"><span class="pille" id="pille" hidden></span><p id="lage">Kurse werden geladen …</p></div>
     <div class="start" id="start" hidden>
@@ -95,7 +96,7 @@ footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-a
   <h2>So entscheidet der Bot</h2>
   <div class="regeln"><div><b>Kaufen</b>Der 20-Tage-Schnitt liegt über dem 50-Tage-Schnitt.</div><div><b>Verkaufen</b>Der 20-Tage-Schnitt fällt wieder darunter.</div><div><b>Notverkauf</b>Der Kurs rutscht 15 % unter sein Hoch seit dem Kauf.</div></div>
 </div></section>
-<footer class="band"><p class="in">Nur Spielgeld, es wird nichts echt gekauft. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
+<footer class="band"><p class="in">Nur Spielgeld, es wird nichts echt gekauft. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance, alle 2 Sekunden neu. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
 <script src="strategie.js?v=2"></script>
 <script>
 {
@@ -115,7 +116,7 @@ if (!Object.hasOwn(COINS, coin)) coin = "BTCEUR";
 async function hole(symbol, seit) {
   const alle = [];
   for (;;) {
-    const r = await fetch(`${API}?symbol=${symbol}&interval=1d&limit=1000&startTime=${seit}`, { cache: "no-store" });
+    const r = await fetch(`${API}?symbol=${symbol}&interval=1d&limit=1000&startTime=${seit}`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const teil = await r.json();
     alle.push(...teil.map(k => ({ zeit: k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4] })));
@@ -124,24 +125,35 @@ async function hole(symbol, seit) {
   }
 }
 
+let netzfehler = false;
+function live(an) { $("live").className = an ? "an" : ""; $("live").textContent = an ? "Live, " + new Date().toLocaleTimeString("de-DE") : "Keine Verbindung"; }
 function meldung(text) { $("fehler").hidden = !text; $("fehler").textContent = text || ""; }
 
-async function laden() {
-  const s = coin;
+// Pro Coin läuft höchstens eine Abfrage gleichzeitig.
+const offen = {};
+function laden() { const s = coin; return offen[s] ??= abfragen(s).finally(() => { delete offen[s]; }); }
+
+async function abfragen(s) {
   try {
     const alt = daten[s], neu = await hole(s, alt ? alt.at(-1).zeit : Date.now() - 5 * 365.25 * TAG);
-    const basis = daten[s] || [];
+    const basis = daten[s] || [], vorher = JSON.stringify(basis.slice(-neu.length));
     daten[s] = basis.filter(k => k.zeit < neu[0]?.zeit).concat(neu);
     if (!neu.length) daten[s] = basis;
-    if (s === coin) { meldung(""); zeige(); }
+    if (s === coin) {
+      if (netzfehler) { netzfehler = false; meldung(""); }
+      live(true);
+      if (vorher !== JSON.stringify(neu)) zeige();
+    }
   } catch {
-    if (s === coin) meldung(daten[s] ? "Gerade keine neuen Kurse. Du siehst den letzten Stand." : "Keine Kurse erreichbar. Prüf dein Internet, die App versucht es gleich nochmal.");
+    if (s !== coin) return;
+    netzfehler = true; live(false);
+    meldung(daten[s] ? "Gerade keine neuen Kurse. Du siehst den letzten Stand." : "Keine Kurse erreichbar. Prüf dein Internet, die App versucht es gleich nochmal.");
   }
 }
 
 const FARBEN = { BTCEUR: "#f7931a", ETHEUR: "#4a56d2", SOLEUR: "#23d6a4" };
 const ZEITEN = { 30: "1 M", 180: "6 M", 365: "1 J", 9999: "5 J" };
-let zeitraum = lies("zeitraum"), bild = null;
+let zeitraum = lies("zeitraum"), bild = null, finger = null;
 if (!Object.hasOwn(ZEITEN, zeitraum)) zeitraum = 180;
 const kurz = v => v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
 
@@ -201,6 +213,7 @@ function zeichne(ks, trades) {
     <circle cx="${x(n - 1)}" cy="${y(kurse.at(-1))}" r="7" fill="var(--auf)" stroke="var(--f)" stroke-width="3"/>`
     + trades.map(t => { const i = teil.findIndex(k => k.zeit === t.zeit); return i < 0 ? "" : `<circle cx="${x(i)}" cy="${y(kurse[i])}" r="8" fill="${t.art === "kauf" ? "var(--f)" : "var(--auf)"}" stroke="${t.art === "kauf" ? "var(--auf)" : "var(--f)"}" stroke-width="3.5"/>`; }).join("")
     + `<g id="info"><text x="18" y="22">Hoch ${kurz(Math.max(...kurse))}</text><text x="${B - 18}" y="22" text-anchor="end">Tief ${kurz(Math.min(...kurse))}</text></g><text x="18" y="${H - 14}">${datum(teil[0].zeit)}</text><text x="${B - 18}" y="${H - 14}" text-anchor="end">Heute</text><g id="zeiger"></g>`;
+  if (finger !== null) zeiger();
 }
 
 function test(ks) {
@@ -216,14 +229,15 @@ function test(ks) {
 }
 
 // Mit dem Finger über den Kurs fahren
-$("chart").onpointermove = $("chart").onpointerdown = e => {
+function zeiger() {
   if (!bild) return;
-  const { teil, x, y, B, H, n, rand } = bild, px = e.clientX - $("chart").getBoundingClientRect().left;
+  const { teil, x, y, B, H, n, rand } = bild, px = finger - $("chart").getBoundingClientRect().left;
   const i = Math.max(0, Math.min(n - 1, Math.round(px / (B - rand) * (n - 1)))), k = teil[i], tx = Math.max(100, Math.min(B - 100, x(i)));
   $("info").setAttribute("visibility", "hidden");
   $("zeiger").innerHTML = `<line x1="${x(i)}" x2="${x(i)}" y1="32" y2="${H - 34}" stroke="var(--auf)" stroke-width="2"/><circle cx="${x(i)}" cy="${y(k.close)}" r="7" fill="var(--f)" stroke="var(--auf)" stroke-width="3"/><text x="${tx}" y="22" text-anchor="middle">${datum(k.zeit)}: ${kurz(k.close)}</text>`;
-};
-const zeigerWeg = () => { if (bild) { $("zeiger").innerHTML = ""; $("info").removeAttribute("visibility"); } };
+}
+$("chart").onpointermove = $("chart").onpointerdown = e => { finger = e.clientX; zeiger(); };
+const zeigerWeg = () => { finger = null; if (bild) { $("zeiger").innerHTML = ""; $("info").removeAttribute("visibility"); } };
 $("chart").onpointerleave = $("chart").onpointercancel = zeigerWeg;
 $("chart").onpointerup = e => { if (e.pointerType !== "mouse") zeigerWeg(); };
 
@@ -231,13 +245,14 @@ function zeiten() { $("zeit").innerHTML = Object.entries(ZEITEN).map(([k, n]) =>
 $("zeit").onclick = e => { const z = e.target.dataset.z; if (!z) return; zeitraum = z; schreib("zeitraum", z); zeiten(); zeige(); };
 
 function coins() { document.body.dataset.coin = coin; document.querySelector("meta[name=theme-color]").content = FARBEN[coin]; $("coins").innerHTML = Object.entries(COINS).map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === coin}">${n}</button>`).join(""); }
-$("coins").onclick = e => { const c = e.target.dataset.c; if (!c) return; coin = c; schreib("coin", c); $("reset2").hidden = true; meldung(""); coins(); zeige(); laden(); };
+$("coins").onclick = e => { const c = e.target.dataset.c; if (!c) return; coin = c; schreib("coin", c); $("reset2").hidden = true; netzfehler = false; meldung(""); $("live").textContent = $("live").className = ""; coins(); zeige(); laden(); };
 $("los").onclick = async () => {
   const text = $("betrag").value.trim(), geld = Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) ? text.replace(/\./g, "").replace(",", ".") : text.replace(",", "."));
   if (!(geld >= 1 && geld <= 1e9)) return meldung("Bitte gib einen Betrag ab 1 Euro ein.");
+  meldung("");
   const s = coin, vorher = daten[s];
   await laden();
-  if (!$("fehler").hidden || s !== coin || !vorher) return;
+  if (netzfehler || s !== coin || !vorher) return;
   if (!schreib("konto_" + s, { geld, zeit: Date.now(), kurs: daten[s].at(-1).close })) return meldung("Speichern geht hier nicht. Schalte den privaten Modus aus.");
   zeige();
 };
@@ -245,7 +260,7 @@ $("reset").onclick = () => { $("reset2").hidden = !$("reset2").hidden; };
 $("reset2").onclick = () => { schreib("konto_" + coin, null); $("reset2").hidden = true; zeige(); };
 const ro = new ResizeObserver(() => daten[coin] && zeige()); ro.observe($("chart"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) laden(); });
-setInterval(() => { if (!document.hidden) laden(); }, 30000);
+setInterval(() => { if (!document.hidden) laden(); }, 2000);
 coins(); zeiten(); laden();
 }
 </script>
