@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f5f5f3);--mut:light-dark(#62625e,#a9a9a4);
 --karte:light-dark(#f3f3f0,#212120);--line:light-dark(#dededa,#373735);--plus:light-dark(#0a6b3b,#62d79a);--minus:light-dark(#c22014,#ff7d70);
 --f:#f7931a;--auf:#1f1000}
-[data-coin=ETHEUR]{--f:#4a56d2;--auf:#fff}[data-coin=SOLEUR]{--f:#23d6a4;--auf:#03231a}
+body{--strich:light-dark(color-mix(in srgb,var(--f) 82%,#000),color-mix(in srgb,var(--f) 72%,#fff))}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 .band{padding-left:max(5vw,18px,env(safe-area-inset-left));padding-right:max(5vw,18px,env(safe-area-inset-right))}
@@ -27,23 +27,18 @@ header{background:var(--f);color:var(--auf);padding-top:calc(20px + env(safe-are
 .kopf{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .wahl{display:flex;gap:2px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--auf) 13%,transparent)}
 .wahl button{background:none;padding:0 17px;min-height:44px}.wahl button[aria-pressed=true]{background:var(--auf);color:var(--f)}
-[data-coin=ETHEUR] .wahl button[aria-pressed=true]{color:#3541b5}
 .titelzeile{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:space-between;margin-top:34px;font-weight:600}
 #live.an::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px;animation:puls 2s infinite}@keyframes puls{50%{opacity:.25}}
 .wert{font-size:clamp(50px,12vw,112px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:4px 0 14px}
 .lage{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-weight:500}
 .pille{background:var(--auf);color:var(--f);border-radius:99px;padding:5px 14px;font-weight:700;white-space:nowrap}
-[data-coin=ETHEUR] .pille{color:#3541b5}
 .start{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px}.start label{display:grid;gap:5px;font-weight:600;font-size:15px}
-.start input{width:150px;font-size:18px;color:var(--auf);background:color-mix(in srgb,var(--auf) 13%,transparent);cursor:text}
-.start #los{background:var(--auf);color:var(--f);padding:0 28px}[data-coin=ETHEUR] .start #los{color:#3541b5}
-#fehler{background:var(--auf);color:var(--f);padding:12px 18px;border-radius:16px;margin-top:16px;font-weight:600}[data-coin=ETHEUR] #fehler{color:#3541b5}
-svg{display:block;width:100%}
+.start label{color:inherit}.start input{width:150px;font-size:18px;color:var(--auf);background:color-mix(in srgb,var(--auf) 13%,transparent);cursor:text}
+.start #los{background:var(--auf);color:var(--f);padding:0 28px}#fehler{background:var(--auf);color:var(--f);padding:12px 18px;border-radius:16px;margin-top:16px;font-weight:600}svg{display:block;width:100%}
 #chart{height:clamp(260px,36vh,400px);margin-top:18px;touch-action:pan-y;cursor:crosshair}
 #chart text{fill:var(--auf);font-size:14px;font-weight:600}
 .unter{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:8px}
 .zeit{background:var(--karte)}.zeit button{padding:0 15px}.zeit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-[data-coin=ETHEUR] .zeit button[aria-pressed=true]{color:var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:15px}.key i{display:inline-block;width:24px;border-top:3px solid;margin-right:7px;vertical-align:4px}
 section{padding-block:26px}
 .zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
@@ -53,19 +48,41 @@ ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:48px
 li svg{width:48px;height:48px;grid-row:span 2}li span{color:var(--mut);font-size:15px}li .r{text-align:end}
 .leer{background:var(--karte);border-radius:22px;padding:22px;color:var(--mut)}
 .duell{display:flex;flex-wrap:wrap;gap:10px 40px}.duell b{display:block;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em}.duell span{color:var(--mut)}
-.duell i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--f)}.duell .h i{background:var(--mut)}
+.duell i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--strich)}.duell .h i{background:var(--mut)}
 #testchart{height:240px;margin:16px 0}
 .regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.regeln div{background:var(--f);color:var(--auf);border-radius:22px;padding:20px 22px}.regeln b{display:block;font-size:20px}
 footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-area-inset-bottom))}
+.knoepfe{display:flex;gap:8px}.lupe.hell{background:color-mix(in srgb,var(--auf) 13%,transparent);color:var(--auf)}
+#plan{background:var(--bg);--f:#0b5d43;--auf:#eafff5}#plan .rolle{overflow-y:auto;overscroll-behavior:contain;flex:1}
+#plan .oben{background:var(--f);color:var(--auf);padding:20px 22px 24px}#plan .oben .wert{font-size:clamp(44px,11vw,76px);margin-top:4px}#plan .oben p{margin-top:4px}
+#plan .rest{padding:22px 22px calc(26px + env(safe-area-inset-bottom));display:grid;gap:26px}#plan h2{font-size:23px;margin-bottom:10px}
+#plan .rest .start{margin:0}#plan .rest .start input{background:var(--karte);color:var(--ink)}#plan .rest .start button{background:var(--f);color:var(--auf)}
+.mix{display:grid;gap:10px}.mix button{border-radius:18px;text-align:start;padding:14px 18px;font-weight:400;border:3px solid transparent;color:var(--ink)}.mix button[aria-pressed=true]{border-color:var(--f)}:root[data-theme=dark] .mix button[aria-pressed=true]{border-color:#3fae86}.mix b{display:block}
+.teile{display:grid;gap:14px}.teile div div{height:12px;border-radius:9px;background:light-dark(#0b5d43,#3fae86);margin-top:5px}.teile .z{display:flex;justify-content:space-between;gap:12px}
+#plan li{grid-template-columns:1fr auto}.echt{background:var(--karte);border-radius:20px;padding:20px}
+.schnell{margin-top:16px;width:fit-content;max-width:100%}.lupe{display:flex;align-items:center;gap:9px;background:var(--auf);color:var(--f)}.lupe svg{width:20px;height:20px}
+.wahl button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{border:0;padding:0;margin:auto;width:min(680px,100vw);height:min(860px,100dvh);max-width:none;max-height:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0009}
+.suchkopf{padding:18px 20px 10px;display:grid;gap:12px}.suchkopf>div:first-child{display:flex;gap:10px}.suchkopf input{flex:1;font-size:18px;background:var(--karte);cursor:text}
+.suchkopf .wahl{background:var(--karte)}.suchkopf .wahl button{flex:1;padding:0 8px}.suchkopf .wahl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#liste{overflow-y:auto;flex:1;padding:0 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+#liste button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#liste button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+#liste i{grid-row:span 2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 ui-rounded,system-ui,sans-serif}
+#liste b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#liste span{color:var(--mut);font-size:15px}#liste .r{text-align:end}#liste span.plus{color:var(--plus)}#liste span.minus{color:var(--minus)}
+.leise{color:var(--mut);font-size:15px;margin-top:10px}#liste p{color:var(--mut);padding:26px 0}
+@media(max-width:700px){dialog{height:100dvh;border-radius:0}.suchkopf{padding-top:calc(14px + env(safe-area-inset-top))}}
 [hidden]{display:none!important}
-@media(max-width:520px){.wahl{width:100%}.wahl button{flex:1;padding:0 6px}}
+@media(max-width:520px){.knoepfe{width:100%}.knoepfe button{flex:1;justify-content:center;padding:0 10px}.wahl{width:100%}.wahl button{flex:1;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){*,::before{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="band"><div class="in">
-    <div class="kopf"><h1>Trading-Bot</h1><div class="wahl" id="coins" role="group" aria-label="Coin"></div></div>
+    <div class="kopf"><h1>Trading-Bot</h1><div class="knoepfe"><button class="lupe hell" id="sparen">ETF-Sparplan</button><button class="lupe" id="suche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Suchen</button></div></div>
+    <div class="wahl schnell" id="coins" role="group" aria-label="Zuletzt gewählt"></div>
     <div id="fehler" role="alert" hidden></div>
     <div class="titelzeile"><span id="titel">Kurs</span><span id="live"></span></div>
     <div class="wert" id="wert">…</div>
@@ -86,7 +103,7 @@ footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-a
   <h2>Was der Bot gemacht hat</h2><ul id="trades"></ul>
   <div class="start"><button id="reset">Konto zurücksetzen</button><button id="reset2" class="minus" hidden>Wirklich löschen</button></div>
 </div></section>
-<section class="band"><div class="in">
+<section class="band" id="testteil"><div class="in">
   <h2 id="testtitel">Test auf alten Kursen</h2>
   <div class="duell" id="duell"></div>
   <svg id="testchart" role="img" aria-label="Vergleich: Bot und einfach halten"></svg>
@@ -96,12 +113,32 @@ footer{color:var(--mut);font-size:15px;padding-block:18px calc(34px + env(safe-a
   <h2>So entscheidet der Bot</h2>
   <div class="regeln"><div><b>Kaufen</b>Der 20-Tage-Schnitt liegt über dem 50-Tage-Schnitt.</div><div><b>Verkaufen</b>Der 20-Tage-Schnitt fällt wieder darunter.</div><div><b>Notverkauf</b>Der Kurs rutscht 15 % unter sein Hoch seit dem Kauf.</div></div>
 </div></section>
-<footer class="band"><p class="in">Nur Spielgeld, es wird nichts echt gekauft. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance, alle 2 Sekunden neu. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
-<script src="strategie.js?v=2"></script>
+<footer class="band"><p class="in">Nur Spielgeld, es wird nichts echt gekauft. Frühere Ergebnisse sagen nichts Sicheres über die Zukunft. Kurse: Binance und Kraken, alle 2 Sekunden neu, Dollar-Kurse zum Tageskurs in Euro umgerechnet. Aktienkurse stammen von Aktien-Token und können leicht vom Börsenkurs abweichen. Der Kontostand liegt nur auf diesem Gerät.</p></footer>
+<dialog id="dialog" aria-label="Aktie oder Krypto wählen">
+  <div class="suchkopf"><div><input id="frage" type="search" placeholder="Zum Beispiel Apple oder Dogecoin" aria-label="Suchen" autocomplete="off" autocorrect="off" spellcheck="false"><button id="zu">Fertig</button></div>
+  <div class="wahl" id="reiter" role="group" aria-label="Auswahl"></div></div>
+  <div id="liste"></div>
+</dialog>
+<dialog id="plan" aria-label="ETF-Sparplan mit Spielgeld"><div class="rolle">
+  <div class="oben"><div class="kopf"><h1>ETF-Sparplan mit Spielgeld</h1><button class="lupe" id="planzu">Fertig</button></div>
+    <div class="wert" id="pwert">0,00 €</div><div class="lage"><span class="pille" id="ppille" hidden></span><p id="plage"></p></div></div>
+  <div class="rest">
+    <div><h2 id="ptitel">Spielgeld einzahlen</h2>
+      <div class="start"><label for="peinmal">Betrag in Euro<input id="peinmal" inputmode="decimal" value="100"></label><button id="pein">Einzahlen</button></div></div>
+    <div><h2>Jeden Monat automatisch</h2>
+      <div class="start"><label for="pmonat">Euro im Monat<input id="pmonat" inputmode="decimal" value="25"></label><button id="pspeichern">Speichern</button></div><p class="leise" id="pnaechste"></p></div>
+    <div><h2>Wohin das Geld geht</h2><div class="mix" id="pmix" role="group" aria-label="Mischung"></div></div>
+    <div id="pbesitz" hidden><h2>Das gehört dir</h2><div class="teile" id="pteile"></div></div>
+    <div id="pverlauf" hidden><h2>Einzahlungen</h2><ul id="pliste"></ul><div class="start" style="margin-top:16px"><button id="preset" style="background:var(--karte);color:var(--ink)">Sparplan löschen</button><button id="preset2" style="background:var(--karte)" class="minus" hidden>Wirklich löschen</button></div></div>
+    <div class="echt"><h2>Mit echtem Geld</h2><p>Hier kannst du kein echtes Geld einzahlen. Dafür brauchst du einen ETF-Sparplan bei einer Bank oder einem Broker. Der kauft jeden Monat automatisch für dich, ganz ohne Bot. ETFs können auch fallen, also nimm nur Geld, das du lange nicht brauchst.</p></div>
+  </div></div>
+</dialog>
+<script src="katalog.js?v=1"></script>
+<script src="strategie.js?v=3"></script>
 <script>
 {
-const COINS = { BTCEUR: "Bitcoin", ETHEUR: "Ethereum", SOLEUR: "Solana" };
-const API = "https://data-api.binance.vision/api/v3/klines", TAG = 864e5;
+const WERTE = new Map(KATALOG.map(([id, kuerzel, name, art, quelle, dollar]) => [id, { id, kuerzel, name, art, quelle, dollar }]));
+const BINANCE = "https://data-api.binance.vision/api/v3/", KRAKEN = "https://api.kraken.com/0/public/", TAG = 864e5;
 const $ = id => document.getElementById(id);
 const euro = n => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const proz = n => (n >= 0 ? "+" : "−") + Math.abs(n * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
@@ -111,18 +148,58 @@ const lies = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const schreib = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const daten = {};
 let coin = lies("coin");
-if (!Object.hasOwn(COINS, coin)) coin = "BTCEUR";
+if (!WERTE.has(coin)) coin = "BTCEUR";
+let zuletzt = (lies("zuletzt") || ["BTCEUR", "ETHEUR", "SOLEUR"]).filter(id => WERTE.has(id));
+if (!zuletzt.includes(coin)) zuletzt = [coin, ...zuletzt].slice(0, 3);
+// Kleine Kurse wie bei Pepe brauchen mehr Nachkommastellen
+const preis = v => v >= 1 || v <= 0 ? euro(v) : v.toLocaleString("de-DE", { maximumSignificantDigits: 4 }) + " €";
 
-async function hole(symbol, seit) {
+async function json(url) {
+  const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function kraken(url) {
+  const d = await json(KRAKEN + url);
+  if (d.error.length) throw new Error(d.error[0]);
+  return d.result;
+}
+
+async function binanceKerzen(symbol, seit) {
   const alle = [];
   for (;;) {
-    const r = await fetch(`${API}?symbol=${symbol}&interval=1d&limit=1000&startTime=${seit}`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const teil = await r.json();
+    const teil = await json(`${BINANCE}klines?symbol=${symbol}&interval=1d&limit=1000&startTime=${seit}`);
     alle.push(...teil.map(k => ({ zeit: k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4] })));
     if (teil.length < 1000) return alle;
     seit = teil.at(-1)[0] + 1;
   }
+}
+
+// Dollar je Euro, fester Wert pro Tag. So ändern sich vergangene Käufe nachträglich nicht.
+const vorJahren = () => Date.now() - 5 * 365.25 * TAG, wechsel = new Map();
+let wechselLaedt = null;
+async function ladeWechsel() {
+  const heute = Math.floor(Date.now() / TAG) * TAG;
+  if (wechsel.has(heute)) return;
+  await (wechselLaedt ??= binanceKerzen("EURUSDT", wechsel.size ? heute - 7 * TAG : vorJahren() - 7 * TAG)
+    .then(ks => ks.forEach(k => wechsel.set(k.zeit, k.open))).finally(() => { wechselLaedt = null; }));
+}
+function dollarJeEuro(zeit) {
+  for (let t = Math.floor(zeit / TAG) * TAG, i = 0; i < 30; i++, t -= TAG) if (wechsel.has(t)) return wechsel.get(t);
+  throw new Error("Kein Wechselkurs");
+}
+
+async function hole(id, seit) {
+  const w = WERTE.get(id);
+  let ks;
+  if (w.quelle === "b") ks = await binanceKerzen(id, seit);
+  else {
+    const e = await kraken(`OHLC?pair=${encodeURIComponent(id)}&interval=1440&since=${Math.floor(seit / 1000) - 1}${w.art === "a" ? "&asset_class=tokenized_asset" : ""}`);
+    ks = Object.entries(e).find(([k]) => k !== "last")[1].map(k => ({ zeit: k[0] * 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4] })).filter(k => k.low > 0 && k.zeit >= seit);
+  }
+  if (!w.dollar) return ks;
+  await ladeWechsel();
+  return ks.map(k => { const d = dollarJeEuro(k.zeit); return { zeit: k.zeit, open: k.open / d, high: k.high / d, low: k.low / d, close: k.close / d }; });
 }
 
 let netzfehler = false;
@@ -133,16 +210,22 @@ function meldung(text) { $("fehler").hidden = !text; $("fehler").textContent = t
 const offen = {};
 function laden() { const s = coin; return offen[s] ??= abfragen(s).finally(() => { delete offen[s]; }); }
 
+const roh = {};
+async function holeNeu(s) {
+  const basis = roh[s] || [], neu = await hole(s, basis.length ? basis.at(-1).zeit : vorJahren());
+  const alt = JSON.stringify(basis.slice(-neu.length)), alle = neu.length ? basis.filter(k => k.zeit < neu[0].zeit).concat(neu) : basis;
+  if (!alle.length) throw new Error("Keine Kerzen");
+  roh[s] = alle;
+  daten[s] = WERTE.get(s).art === "a" ? bereinige(alle) : alle;
+  return alt !== JSON.stringify(neu);
+}
 async function abfragen(s) {
   try {
-    const alt = daten[s], neu = await hole(s, alt ? alt.at(-1).zeit : Date.now() - 5 * 365.25 * TAG);
-    const basis = daten[s] || [], vorher = JSON.stringify(basis.slice(-neu.length));
-    daten[s] = basis.filter(k => k.zeit < neu[0]?.zeit).concat(neu);
-    if (!neu.length) daten[s] = basis;
+    const anders = await holeNeu(s);
     if (s === coin) {
       if (netzfehler) { netzfehler = false; meldung(""); }
       live(true);
-      if (vorher !== JSON.stringify(neu)) zeige();
+      if (anders || $("wert").textContent === "…") zeige();
     }
   } catch {
     if (s !== coin) return;
@@ -151,16 +234,20 @@ async function abfragen(s) {
   }
 }
 
-const FARBEN = { BTCEUR: "#f7931a", ETHEUR: "#4a56d2", SOLEUR: "#23d6a4" };
+const FARBEN = { BTC: ["#f7931a", "#1f1000"], ETH: ["#4a56d2", "#fff"], SOL: ["#23d6a4", "#03231a"], DOGE: ["#e3c04b", "#241b00"], XRP: ["#9fd4f5", "#05263a"], TSLA: ["#c9201f", "#fff"], NVDA: ["#8bc926", "#152200"], AAPL: ["#d9d9de", "#1b1b1f"], AMZN: ["#ff9d2e", "#231300"], META: ["#1667d9", "#fff"], NFLX: ["#c40812", "#fff"], MSFT: ["#07709a", "#fff"], GOOGL: ["#ffd23f", "#221a00"] };
+const PALETTE = [["#c9301f", "#fff"], ["#07709a", "#fff"], ["#ffd23f", "#221a00"], ["#7a3fd1", "#fff"], ["#f2a2c0", "#3a0a1e"], ["#0d6b4f", "#fff"], ["#9fd4f5", "#05263a"], ["#ff7a59", "#2b0900"]];
+const farben = w => FARBEN[w.kuerzel] || PALETTE[[...w.kuerzel].reduce((s, c) => (s * 31 + c.codePointAt(0)) >>> 0, 7) % PALETTE.length];
 const ZEITEN = { 30: "1 M", 180: "6 M", 365: "1 J", 9999: "5 J" };
 let zeitraum = lies("zeitraum"), bild = null, finger = null;
 if (!Object.hasOwn(ZEITEN, zeitraum)) zeitraum = 180;
-const kurz = v => v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
+const kurz = v => v < 1 ? preis(v) : v.toLocaleString("de-DE", { maximumFractionDigits: v < 1000 ? 1 : 0 }) + " €";
 
+const jung = "Es gibt erst wenige Tage Kurse. Der Bot wartet, bis es 50 sind.";
 function pille(text) { $("pille").hidden = !text; $("pille").textContent = text || ""; }
 
 function zeige() {
-  const ks = daten[coin], name = COINS[coin];
+  const ks = daten[coin], name = WERTE.get(coin).name;
+  $("testteil").hidden = !ks || ks.length < REGELN.langsam + 10;
   if (!ks) {
     $("titel").textContent = name; $("wert").textContent = "…"; $("lage").textContent = "Kurse werden geladen …"; pille("");
     $("chart").innerHTML = $("testchart").innerHTML = $("duell").innerHTML = $("testtext").textContent = ""; bild = null;
@@ -171,39 +258,40 @@ function zeige() {
   $("start").hidden = ab >= 0; $("tradeteil").hidden = $("zahlteil").hidden = ab < 0;
   let trades = [];
   if (ab >= 0) {
-    const e = simuliere(ks, ab, konto.geld, konto.kurs), g = e.ende / konto.geld - 1, h = e.halten / konto.geld - 1;
+    const e = simuliere(ks, ab, konto.geld, konto.kurs * (ks[ab].f || 1)), g = e.ende / konto.geld - 1, h = e.halten / konto.geld - 1;
     trades = e.trades;
     $("titel").textContent = "Dein Spielgeld in " + name;
     $("wert").textContent = euro(e.ende);
     pille(proz(g));
-    $("lage").textContent = e.investiert ? `Der Bot ist investiert. Unter ${euro(e.stopKurs)} verkauft er.`
+    $("lage").textContent = e.investiert ? `Der Bot ist investiert. Unter ${preis(e.stopKurs)} verkauft er.`
       : e.gesperrt ? "Nach einem Notverkauf wartet der Bot auf den nächsten neuen Aufwärtstrend."
-      : "Der Bot wartet, weil gerade kein Aufwärtstrend da ist.";
-    $("zahlen").innerHTML = [["Ergebnis", (e.ende >= konto.geld ? "+" : "") + euro(e.ende - konto.geld), farbe(g)], ["Einfach halten", proz(h), farbe(h)], [name + "-Kurs", euro(kurs), ""], ["Läuft seit", new Date(konto.zeit).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }), ""]]
+      : (trend === null ? jung : "Der Bot wartet, weil gerade kein Aufwärtstrend da ist.");
+    $("zahlen").innerHTML = [["Ergebnis", (e.ende >= konto.geld ? "+" : "") + euro(e.ende - konto.geld), farbe(g)], ["Einfach halten", proz(h), farbe(h)], ["Kurs", preis(kurs), ""], ["Läuft seit", new Date(konto.zeit).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }), ""]]
       .map(([t, w, c]) => `<div><span>${t}</span><b class="${c}">${w}</b></div>`).join("");
     $("trades").innerHTML = trades.slice().reverse().map(t => {
       const kauf = t.art === "kauf", c = kauf ? "var(--ink)" : t.gewinn >= 0 ? "var(--plus)" : "var(--minus)";
-      return `<li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="var(--karte)"/><path d="${kauf ? "M24 14v19M16 25l8 8 8-8" : "M24 34V15M16 23l8-8 8 8"}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${{ kauf: "Gekauft", trend: "Verkauft, Trend vorbei", stop: "Notverkauf" }[t.art]}</b><b class="r ${kauf ? "" : farbe(t.gewinn)}">${kauf ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span class="r">Kurs ${euro(t.kurs)}</span></li>`;
+      return `<li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="var(--karte)"/><path d="${kauf ? "M24 14v19M16 25l8 8 8-8" : "M24 34V15M16 23l8-8 8 8"}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${{ kauf: "Gekauft", trend: "Verkauft, Trend vorbei", stop: "Notverkauf" }[t.art]}</b><b class="r ${kauf ? "" : farbe(t.gewinn)}">${kauf ? "" : (t.gewinn >= 0 ? "+" : "") + euro(t.gewinn)}</b><span>${datum(t.zeit)}</span><span class="r">Kurs ${preis(t.kurs)}</span></li>`;
     }).join("") || `<li class="leer" style="display:block;border:0">Noch nichts. Bis zum ersten Kauf kann es Tage oder Wochen dauern.</li>`;
   } else {
-    $("titel").textContent = name + "-Kurs";
-    $("wert").textContent = euro(kurs);
-    pille(trend ? "Aufwärtstrend" : "Kein Aufwärtstrend");
-    $("lage").textContent = trend ? "Der Bot würde beim Start sofort kaufen." : "Der Bot würde nach dem Start erstmal warten.";
+    $("titel").textContent = "Kurs von " + name;
+    $("wert").textContent = preis(kurs);
+    pille(trend === null ? "Noch zu neu" : trend ? "Aufwärtstrend" : "Kein Aufwärtstrend");
+    $("lage").textContent = trend === null ? jung : trend ? "Der Bot würde beim Start sofort kaufen." : "Der Bot würde nach dem Start erstmal warten.";
   }
   zeichne(ks, trades);
   test(ks);
 }
 
-const linie = (w, x, y) => "M" + w.map((v, i) => x(i).toFixed(1) + " " + y(v).toFixed(1)).join("L");
+const linie = (w, x, y) => { const p = w.flatMap((v, i) => v === null ? [] : x(i).toFixed(1) + " " + y(v).toFixed(1)); return p.length ? "M" + p.join("L") : ""; };
 
 function zeichne(ks, trades) {
   const svg = $("chart"), B = svg.clientWidth, H = svg.clientHeight;
   if (!B) return;
-  const n = Math.min(+zeitraum, ks.length - REGELN.langsam), a = ks.length - n, teil = ks.slice(a), rand = 24;
-  const kurse = teil.map(k => k.close), s20 = teil.map((_, i) => schnitt(ks, a + i + 1, REGELN.schnell)), s50 = teil.map((_, i) => schnitt(ks, a + i + 1, REGELN.langsam));
-  const alle = [...kurse, ...s20, ...s50], lo = Math.min(...alle), hi = Math.max(...alle);
-  const x = i => i / (n - 1) * (B - rand), y = v => 46 + (hi - v) / (hi - lo) * (H - 100), p = linie(kurse, x, y);
+  if (ks.length < 2) { svg.innerHTML = ""; bild = null; return; }
+  const n = Math.min(+zeitraum, ks.length > REGELN.langsam + 30 ? ks.length - REGELN.langsam : ks.length), a = ks.length - n, teil = ks.slice(a), rand = 24;
+  const kurse = teil.map(k => k.close), mittel = m => teil.map((_, i) => a + i + 1 < m ? null : schnitt(ks, a + i + 1, m)), s20 = mittel(REGELN.schnell), s50 = mittel(REGELN.langsam);
+  const alle = [...kurse, ...s20, ...s50].filter(v => v !== null), lo = Math.min(...alle), hi = Math.max(...alle);
+  const x = i => i / (n - 1) * (B - rand), y = v => 46 + (hi - v) / (hi - lo || 1) * (H - 100), p = linie(kurse, x, y);
   bild = { teil, x, y, B, H, n, rand };
   svg.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--auf)" stop-opacity=".3"/><stop offset="1" stop-color="var(--auf)" stop-opacity=".04"/></linearGradient></defs>
     <path d="${p}H${B}V${H}H0Z" fill="url(#g)"/>
@@ -217,7 +305,7 @@ function zeichne(ks, trades) {
 }
 
 function test(ks) {
-  const t = simuliere(ks, REGELN.langsam, 1000), svg = $("testchart"), B = svg.clientWidth, H = 240, name = COINS[coin];
+  const t = simuliere(ks, REGELN.langsam, 1000), svg = $("testchart"), B = svg.clientWidth, H = 240, name = WERTE.get(coin).name;
   $("testtitel").textContent = `So wäre es mit 1.000 € seit ${datum(ks[REGELN.langsam].zeit)} gelaufen`;
   $("duell").innerHTML = `<div><span><i></i>Bot mit ${name}</span><b>${euro(t.ende)}</b></div><div class="h"><span><i></i>Einfach halten</span><b>${euro(t.halten)}</b></div>`;
   const zu = t.trades.filter(x => x.art !== "kauf");
@@ -225,7 +313,7 @@ function test(ks) {
   if (!B) return;
   const alle = [...t.verlauf, ...t.halteVerlauf], lo = Math.min(...alle), hi = Math.max(...alle), n = t.verlauf.length;
   const x = i => i / (n - 1) * B, y = v => 8 + (hi - v) / (hi - lo) * (H - 16);
-  svg.innerHTML = `<line x2="${B}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--line)" stroke-width="2"/><path d="${linie(t.halteVerlauf, x, y)}" fill="none" stroke="var(--mut)" stroke-width="2"/><path d="${linie(t.verlauf, x, y)}" fill="none" stroke="var(--f)" stroke-width="4" stroke-linejoin="round"/>`;
+  svg.innerHTML = `<line x2="${B}" y1="${y(1000)}" y2="${y(1000)}" stroke="var(--line)" stroke-width="2"/><path d="${linie(t.halteVerlauf, x, y)}" fill="none" stroke="var(--mut)" stroke-width="2"/><path d="${linie(t.verlauf, x, y)}" fill="none" stroke="var(--strich)" stroke-width="4" stroke-linejoin="round"/>`;
 }
 
 // Mit dem Finger über den Kurs fahren
@@ -244,10 +332,77 @@ $("chart").onpointerup = e => { if (e.pointerType !== "mouse") zeigerWeg(); };
 function zeiten() { $("zeit").innerHTML = Object.entries(ZEITEN).map(([k, n]) => `<button data-z="${k}" aria-pressed="${k === String(zeitraum)}">${n}</button>`).join(""); }
 $("zeit").onclick = e => { const z = e.target.dataset.z; if (!z) return; zeitraum = z; schreib("zeitraum", z); zeiten(); zeige(); };
 
-function coins() { document.body.dataset.coin = coin; document.querySelector("meta[name=theme-color]").content = FARBEN[coin]; $("coins").innerHTML = Object.entries(COINS).map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === coin}">${n}</button>`).join(""); }
-$("coins").onclick = e => { const c = e.target.dataset.c; if (!c) return; coin = c; schreib("coin", c); $("reset2").hidden = true; netzfehler = false; meldung(""); $("live").textContent = $("live").className = ""; coins(); zeige(); laden(); };
+const html = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function coins() {
+  const [f, auf] = farben(WERTE.get(coin));
+  document.body.style.setProperty("--f", f); document.body.style.setProperty("--auf", auf);
+  document.querySelector("meta[name=theme-color]").content = f;
+  $("coins").innerHTML = zuletzt.map(id => { const w = WERTE.get(id); return `<button data-c="${id}" aria-pressed="${id === coin}">${html(w.name.length > 10 ? w.kuerzel : w.name)}</button>`; }).join("");
+}
+function waehle(id) {
+  coin = id; schreib("coin", id);
+  if (!zuletzt.includes(id)) { zuletzt = [id, ...zuletzt].slice(0, 3); schreib("zuletzt", zuletzt); }
+  $("reset2").hidden = true; netzfehler = false; meldung(""); finger = null;
+  $("live").textContent = $("live").className = "";
+  coins(); zeige(); laden();
+}
+$("coins").onclick = e => { const c = e.target.dataset.c; if (c) waehle(c); };
+
+// Suche über alle Werte
+const REITER = { alle: "Alle", a: "Aktien", k: "Kryptos", bots: "Meine Bots" }, SEITE = 40, stand = new Map();
+let reiter = "alle", mehr = SEITE;
+const rein = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function treffer() {
+  const q = rein($("frage").value.trim());
+  // Ohne Suchwort abwechselnd Aktien und Kryptos, jeweils die meistgehandelten zuerst
+  let l = [...WERTE.values()];
+  if (reiter === "bots") l = l.filter(w => lies("konto_" + w.id));
+  else if (reiter !== "alle") l = l.filter(w => w.art === reiter);
+  else if (!q) { const a = l.filter(w => w.art === "a"), k = l.filter(w => w.art === "k"); l = k.flatMap((w, i) => a[i] ? [w, a[i]] : [w]); }
+  if (!q) return l;
+  const rang = w => { const k = rein(w.kuerzel), n = rein(w.name); return k === q || n === q ? 0 : n.startsWith(q) ? 1 : k.startsWith(q) ? 2 : n.includes(q) || k.includes(q) ? 3 : 9; };
+  return l.map(w => [rang(w), w]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+}
+function kursZeile(id) { const s = stand.get(id); return s ? [preis(s.kurs), proz(s.tag), farbe(s.tag)] : ["", "", ""]; }
+function zeigeListe() {
+  $("reiter").innerHTML = Object.entries(REITER).map(([k, n]) => `<button data-r="${k}" aria-pressed="${k === reiter}">${n}</button>`).join("");
+  const t = treffer();
+  $("liste").innerHTML = t.slice(0, mehr).map(w => {
+    const [f, auf] = farben(w), [p, d, c] = kursZeile(w.id);
+    return `<button data-c="${html(w.id)}"><i style="background:${f};color:${auf}">${html([...w.kuerzel].slice(0, 4).join(""))}</i><b>${html(w.name)}</b><b class="r">${p}</b><span>${w.art === "a" ? "Aktie oder ETF" : "Krypto"}, ${html(w.kuerzel)}</span><span class="r ${c}">${d}</span></button>`;
+  }).join("") || `<p>${reiter === "bots" ? "Noch kein Bot gestartet. Wähl eine Aktie oder Krypto und tipp auf „Bot starten“." : "Nichts gefunden. Probier das Kürzel, zum Beispiel AAPL für Apple."}</p>`;
+}
+let preiseLaufen = false;
+async function ladePreise() {
+  if (preiseLaufen || !$("dialog").open) return;
+  preiseLaufen = true;
+  const sicht = treffer().slice(0, mehr), gruppe = f => sicht.filter(f).map(w => w.id);
+  const setze = (id, kurs, offen) => { if (!(kurs > 0)) return; const w = WERTE.get(id), d = w.dollar ? dollarJeEuro(Date.now()) : 1; stand.set(id, { kurs: kurs / d, tag: offen > 0 ? kurs / offen - 1 : 0 }); };
+  const ausBinance = async ids => { for (let i = 0; i < ids.length; i += 50) for (const t of await json(`${BINANCE}ticker/tradingDay?type=MINI&symbols=${encodeURIComponent(JSON.stringify(ids.slice(i, i + 50)))}`)) setze(t.symbol, +t.lastPrice, +t.openPrice); };
+  const ausKraken = async (ids, zusatz) => { if (!ids.length) return; const e = await kraken(`Ticker?pair=${encodeURIComponent(ids.join(","))}${zusatz}`); for (const id of ids) { const t = e[id] || e["X" + id.replace(/EUR$/, "ZEUR")]; if (t) setze(id, +t.c[0], +t.o); } };
+  try {
+    await ladeWechsel();
+    await Promise.allSettled([ausBinance(gruppe(w => w.quelle === "b")), ausKraken(gruppe(w => w.quelle === "r" && w.art === "a"), "&asset_class=tokenized_asset"), ausKraken(gruppe(w => w.quelle === "r" && w.art === "k"), "")]);
+  } catch { /* Liste bleibt ohne Preise nutzbar */ } finally { preiseLaufen = false; }
+  for (const z of $("liste").querySelectorAll("button")) { const [p, d, c] = kursZeile(z.dataset.c), [, r1, , r2] = z.querySelectorAll("b,span"); r1.textContent = p; r2.textContent = d; r2.className = "r " + c; }
+}
+let tippPause = 0;
+const neueListe = () => { mehr = SEITE; $("liste").scrollTop = 0; zeigeListe(); clearTimeout(tippPause); tippPause = setTimeout(ladePreise, 350); };
+$("suche").onclick = () => { $("frage").value = ""; $("dialog").showModal(); neueListe(); };
+$("zu").onclick = () => $("dialog").close();
+$("dialog").onclick = e => { if (e.target === $("dialog")) $("dialog").close(); };
+$("frage").oninput = neueListe;
+$("reiter").onclick = e => { if (e.target.dataset.r) { reiter = e.target.dataset.r; neueListe(); } };
+$("liste").onclick = e => { const b = e.target.closest("button"); if (b) { $("dialog").close(); waehle(b.dataset.c); scrollTo(0, 0); } };
+$("liste").onscroll = () => { const l = $("liste"); if (l.scrollTop + l.clientHeight > l.scrollHeight - 300 && mehr < treffer().length) { mehr += SEITE; zeigeListe(); ladePreise(); } };
+setInterval(() => { if (!document.hidden) ladePreise(); }, 10000);
+
+function betrag(text) {
+  text = text.trim();
+  return Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) ? text.replace(/\./g, "").replace(",", ".") : text.replace(",", "."));
+}
 $("los").onclick = async () => {
-  const text = $("betrag").value.trim(), geld = Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) ? text.replace(/\./g, "").replace(",", ".") : text.replace(",", "."));
+  const geld = betrag($("betrag").value);
   if (!(geld >= 1 && geld <= 1e9)) return meldung("Bitte gib einen Betrag ab 1 Euro ein.");
   meldung("");
   const s = coin, vorher = daten[s];
@@ -259,8 +414,94 @@ $("los").onclick = async () => {
 $("reset").onclick = () => { $("reset2").hidden = !$("reset2").hidden; };
 $("reset2").onclick = () => { schreib("konto_" + coin, null); $("reset2").hidden = true; zeige(); };
 const ro = new ResizeObserver(() => daten[coin] && zeige()); ro.observe($("chart"));
+// ETF-Sparplan mit Spielgeld
+const MIXE = {
+  welt: ["Ganze Welt", "Tausende Firmen aus vielen Ländern", { VTxUSD: 1 }],
+  gold: ["Welt und Gold", "80 % Aktien weltweit, 20 % Gold", { VTxUSD: .8, GLDxUSD: .2 }],
+  ruhig: ["Ruhiger", "60 % Aktien weltweit, 40 % kurze US-Staatsanleihen", { VTxUSD: .6, SGOVxUSD: .4 }],
+};
+let plan = lies("sparplan"), planFehler = "";
+if (!plan || !Array.isArray(plan.kaeufe) || !MIXE[plan.mix]) plan = { mix: "welt", monat: 0, takt: 0, raten: 0, kaeufe: [] };
+const planIds = () => [...new Set([...Object.keys(MIXE[plan.mix][2]), ...plan.kaeufe.flatMap(k => Object.keys(k.teile))])];
+const planDa = () => planIds().every(id => daten[id]);
+const sichern = () => { if (schreib("sparplan", plan)) return true; planFehler = "Speichern geht hier nicht. Schalte den privaten Modus aus."; return false; };
+
+// Kauft für `geld` zum Kurs von Zeitpunkt `zeit` (ohne zeit: jetzt). Gespeichert wird der damalige Kurs.
+function kaufPlan(geld, zeit, art) {
+  const teile = {};
+  for (const [id, anteil] of Object.entries(MIXE[plan.mix][2])) {
+    const ks = daten[id], k = zeit ? ks.findLast(x => x.zeit <= zeit) || ks[0] : ks.at(-1);
+    const kurs = (zeit ? k.open : k.close) / (k.f || 1);
+    teile[id] = { menge: geld * anteil * (1 - REGELN.gebuehr) / (kurs * (1 + REGELN.slippage)), zeit: k.zeit };
+  }
+  plan.kaeufe.push({ zeit: zeit || Date.now(), geld, art, teile });
+}
+function faelligeRaten() {
+  let neu = false;
+  while (plan.monat > 0 && ratenZeit(plan.takt, plan.raten + 1) <= Date.now()) {
+    plan.raten++; kaufPlan(plan.monat, ratenZeit(plan.takt, plan.raten), "rate"); neu = true;
+  }
+  if (neu) sichern();
+}
+function bestand() {
+  const b = {};
+  for (const k of plan.kaeufe) for (const [id, t] of Object.entries(k.teile)) {
+    const damals = daten[id].find(x => x.zeit === t.zeit);
+    b[id] = (b[id] || 0) + t.menge / (damals?.f || 1) * daten[id].at(-1).close;   // Split ändert die Stückzahl
+  }
+  return b;
+}
+function zeigePlan() {
+  const da = planDa(), ein = plan.kaeufe.reduce((s, k) => s + k.geld, 0), leer = !plan.kaeufe.length;
+  $("pmix").innerHTML = Object.entries(MIXE).map(([k, [n, t]]) => `<button data-m="${k}" aria-pressed="${k === plan.mix}"><b>${n}</b>${t}</button>`).join("");
+  $("pbesitz").hidden = $("pverlauf").hidden = leer || !da;
+  $("ppille").hidden = leer || !da;
+  $("pnaechste").textContent = plan.monat > 0 ? `${euro(plan.monat)} im Monat. Nächster Kauf am ${new Date(ratenZeit(plan.takt, plan.raten + 1)).toLocaleDateString("de-DE")}. Zum Ausschalten 0 eintragen.` : "Noch aus. Verpasste Monate rechnet die App beim Öffnen nach.";
+  if (!da) { $("pwert").textContent = "…"; $("plage").textContent = planFehler || "Kurse werden geladen …"; return; }
+  const b = bestand(), wert = Object.values(b).reduce((s, v) => s + v, 0);
+  $("pwert").textContent = euro(wert);
+  $("plage").textContent = planFehler || (leer ? "Zahl Spielgeld ein, der Rest läuft automatisch." : `${euro(ein)} eingezahlt, ${euro(Math.abs(wert - ein))} ${wert >= ein ? "Gewinn" : "Verlust"}.`);
+  if (leer) return;
+  $("ppille").textContent = proz(wert / ein - 1);
+  $("pteile").innerHTML = Object.entries(b).sort((x, y) => y[1] - x[1]).map(([id, v]) => `<div><span class="z"><b>${html(WERTE.get(id).name)}</b><b>${euro(v)}</b></span><div style="width:${v / wert * 100}%"></div></div>`).join("");
+  $("pliste").innerHTML = plan.kaeufe.slice(-24).reverse().map(k => `<li><b>${k.art === "rate" ? "Monatsrate" : "Einzahlung"}</b><b class="r">${euro(k.geld)}</b><span>${new Date(k.zeit).toLocaleDateString("de-DE")}</span><span></span></li>`).join("");
+}
+let planLaeuft = null;
+function ladePlan() {
+  return planLaeuft ??= Promise.all(planIds().map(holeNeu)).then(() => { planFehler = ""; faelligeRaten(); }, () => { planFehler = "Gerade keine Kurse erreichbar. Die App versucht es gleich nochmal."; })
+    .finally(() => { planLaeuft = null; if ($("plan").open) zeigePlan(); });
+}
+const planSagt = t => { planFehler = t; zeigePlan(); $("plage").scrollIntoView({ block: "center" }); };
+$("sparen").onclick = () => { planFehler = ""; $("pmonat").value = plan.monat || (plan.kaeufe.length ? 0 : 25); $("plan").showModal(); zeigePlan(); ladePlan(); };
+$("planzu").onclick = () => $("plan").close();
+$("plan").onclick = e => { if (e.target === $("plan")) $("plan").close(); };
+$("pein").onclick = async () => {
+  const geld = betrag($("peinmal").value);
+  if (!(geld >= 1 && geld <= 1e9)) return planSagt("Bitte gib einen Betrag ab 1 Euro ein.");
+  $("pein").disabled = true;
+  if (planLaeuft) await planLaeuft;
+  await ladePlan();
+  $("pein").disabled = false;
+  if (planFehler) return zeigePlan();
+  kaufPlan(geld, 0, "einmal");
+  if (!sichern()) plan.kaeufe.pop();
+  zeigePlan(); $("plan").querySelector(".rolle").scrollTop = 0;
+};
+$("pspeichern").onclick = () => {
+  const geld = betrag($("pmonat").value || "0");
+  if (!(geld === 0 || geld >= 1 && geld <= 1e6)) return planSagt("Bitte gib 0 oder einen Betrag ab 1 Euro ein.");
+  if (!planDa()) return zeigePlan();
+  faelligeRaten();
+  if (geld && !plan.monat) { plan.takt = Date.now(); plan.raten = 0; }
+  plan.monat = geld; planFehler = ""; sichern(); zeigePlan();
+};
+$("pmix").onclick = e => { const m = e.target.closest("button")?.dataset.m; if (!m || (plan.monat && !planDa())) return; faelligeRaten(); plan.mix = m; planFehler = ""; sichern(); zeigePlan(); ladePlan(); };
+$("preset").onclick = () => { $("preset2").hidden = !$("preset2").hidden; };
+$("preset2").onclick = () => { schreib("sparplan", null); plan = { mix: "welt", monat: 0, takt: 0, raten: 0, kaeufe: [] }; $("preset2").hidden = true; $("pmonat").value = 25; zeigePlan(); };
+setInterval(() => { if (!document.hidden && $("plan").open) ladePlan(); }, 6000);
+
 document.addEventListener("visibilitychange", () => { if (!document.hidden) laden(); });
-setInterval(() => { if (!document.hidden) laden(); }, 2000);
+setInterval(() => { if (!document.hidden && !$("plan").open) laden(); }, 2000);
 coins(); zeiten(); laden();
 }
 </script>

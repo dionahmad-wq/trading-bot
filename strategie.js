@@ -62,4 +62,31 @@ function rueckgang(werte, start) {
   return max;
 }
 
-if (typeof module !== "undefined") module.exports = { REGELN, simuliere, trendHoch, schnitt };
+/* Aktiensplits herausrechnen: Teilt sich eine Aktie 1:10, fällt der Kurs um 90 %, ohne dass jemand Geld verliert.
+   Ältere Kurse werden angepasst, f ist der Faktor zwischen damaligem und heutigem Kurs. */
+function bereinige(kerzen) {
+  const ganz = v => v >= 1 ? Math.round(v) : 1 / Math.round(1 / v);
+  const neu = new Array(kerzen.length);
+  let f = 1;
+  for (let i = kerzen.length - 1; i >= 0; i--) {
+    const k = kerzen[i], tag = k.close / k.open;
+    if (tag <= 0.2 || tag >= 5) {          // Split mitten in der Tageskerze
+      const n = ganz(tag), open = k.open * f * n, close = k.close * f;
+      neu[i] = { zeit: k.zeit, open, close, high: Math.max(open, close), low: Math.min(open, close), f };
+      f *= n;
+    } else neu[i] = { zeit: k.zeit, open: k.open * f, high: k.high * f, low: k.low * f, close: k.close * f, f };
+    const sprung = i ? k.open / kerzen[i - 1].close : 1;
+    if (sprung <= 0.55 || sprung >= 1.8) f *= ganz(sprung);
+  }
+  return neu;
+}
+
+// Zeitpunkt der n-ten Monatsrate nach dem Start. Der 31. wird in kurzen Monaten zum letzten Tag.
+function ratenZeit(start, n) {
+  const d = new Date(start), z = new Date(start);
+  z.setDate(1); z.setMonth(z.getMonth() + n);
+  z.setDate(Math.min(d.getDate(), new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate()));
+  return z.getTime();
+}
+
+if (typeof module !== "undefined") module.exports = { bereinige, ratenZeit, REGELN, simuliere, trendHoch, schnitt };

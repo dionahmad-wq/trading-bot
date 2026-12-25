@@ -93,6 +93,21 @@ class Tests(unittest.TestCase):
             self.assertAlmostEqual(r["drawdown"], e["drawdown"], places=9)
             self.assertEqual(sum(t["art"] != "kauf" for t in r["trades"]), e["trades"])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js fehlt")
+    def test_splits_und_monatsraten(self):
+        js = """const {bereinige,ratenZeit}=require(process.argv[1]),a=require('assert');
+            const K=(o,h,l,c)=>({zeit:0,open:o,high:h,low:l,close:c}), nah=(x,y)=>a(Math.abs(x-y)<1e-9,x+' '+y);
+            let r=bereinige([K(750,760,740,750),K(750,790,78,80),K(80,82,79,81)]);   // 1:9 mitten am Tag
+            nah(r[0].close,750/9); a(r[1].low>75); nah(r[2].f,1); nah(r[0].f,1/9);
+            r=bereinige([K(1.2,1.2,1.1,1.18),K(11.8,12,11,11.5)]);                    // Zusammenlegung 10:1 über Nacht
+            nah(r[0].close,11.8); nah(r[1].open,11.8);
+            r=bereinige([K(100,100,70,72),K(71,75,60,62)]);                            // echter Absturz bleibt
+            nah(r[0].open,100); nah(r[0].f,1);
+            const d=n=>{const z=new Date(ratenZeit(new Date(2027,0,31,15).getTime(),n));return z.getMonth()+1+'/'+z.getDate()};
+            a.deepEqual([1,2,3,12].map(d),['2/28','3/31','4/30','1/31']);"""
+        r = subprocess.run(["node", "-e", js, str(Path(bot.__file__).with_name("strategie.js"))], text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
